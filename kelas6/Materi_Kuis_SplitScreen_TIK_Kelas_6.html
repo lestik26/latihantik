@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materi & Kuis Interaktif TIK — Kelas VI (SDIT Hidayatut Taufiq)</title>
+  <style>
+    :root {
+      --accent: #1e3a5f;
+      --accent-light: #dbeafe;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --bad-bg: #fee2e2;
+      --bad-border: #dc2626;
+      --bad-text: #7f1d1d;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+
+    body { display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Header Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 11px;
+      border-radius: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-title h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Top Right Controls */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    .mobile-pane-switch {
+      display: none;
+      background: #f1f5f9;
+      padding: 4px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .mobile-pane-btn {
+      flex: 1;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mobile-pane-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Split Screen Main Container */
+    .split-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      height: calc(100vh - 58px);
+    }
+
+    .pane {
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 24px 48px;
+      scroll-behavior: smooth;
+    }
+
+    .pane-left {
+      width: 47%;
+      min-width: 300px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-right {
+      flex: 1;
+      min-width: 320px;
+      background: #f8fafc;
+    }
+
+    /* Draggable Resizer */
+    .resizer {
+      width: 7px;
+      background: #e2e8f0;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .resizer:hover, .resizer.dragging { background: var(--accent); }
+    .resizer::after {
+      content: "⋮";
+      color: #64748b;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .resizer:hover::after, .resizer.dragging::after { color: #fff; }
+
+    /* Left Pane: Materi Styling */
+    .materi-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pane-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 240px;
+      min-width: 160px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+
+    .materi-banner {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .materi-banner .sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+    .materi-banner h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .materi-banner .meta {
+      font-size: 0.8rem;
+      font-style: italic;
+      opacity: 0.9;
+    }
+
+    .toc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .toc-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toc-chip:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .materi-section {
+      margin-bottom: 20px;
+    }
+    .materi-section h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent-border);
+      margin-bottom: 10px;
+    }
+    .materi-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 10px 0 6px;
+    }
+    .materi-para {
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: #1e293b;
+      text-align: justify;
+      margin-bottom: 10px;
+    }
+    .materi-callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: #1e293b;
+      margin: 12px 0;
+    }
+    mark.hl {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Right Pane: Quiz Styling */
+    .quiz-top-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .quiz-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .quiz-mode-pills {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .score-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-wrap {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .q-nav-dot {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .q-nav-dot:hover { border-color: var(--accent); color: var(--accent); }
+    .q-nav-dot.answered { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+    .q-nav-dot.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .q-nav-dot.wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+    .q-nav-dot.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+    .q-card.state-correct { border-left: 5px solid var(--ok-border); }
+    .q-card.state-wrong { border-left: 5px solid var(--bad-border); }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .badge-id { background: var(--accent); color: #fff; }
+    .badge-type { background: #e2e8f0; color: #1e293b; }
+    .badge-bloom { background: var(--accent-light); color: var(--accent); }
+    .badge-poin { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .q-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .option-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .option-item input { margin-top: 3px; accent-color: var(--accent); cursor: pointer; transform: scale(1.1); }
+    .option-key {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 20px;
+    }
+
+    .option-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .option-item.opt-correct {
+      border-color: var(--ok-border) !important;
+      background: var(--ok-bg) !important;
+      color: var(--ok-text);
+    }
+    .option-item.opt-wrong {
+      border-color: var(--bad-border) !important;
+      background: var(--bad-bg) !important;
+      color: var(--bad-text);
+    }
+
+    /* ISIAN Input */
+    .isian-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .isian-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .isian-input:focus { border-color: var(--accent); }
+    .isian-input.inp-correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+    .isian-input.inp-wrong { border-color: var(--bad-border); background: var(--bad-bg); color: var(--bad-text); }
+    .isian-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+    .q-footer-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-check-one {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-check-one:hover { background: var(--accent); color: #fff; }
+
+    /* Explanation Box */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.fb-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .feedback-box.fb-bad {
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: var(--bad-text);
+    }
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Bottom Action Bar */
+    .quiz-submit-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Single Question Nav Footer */
+    .single-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Result Summary Banner */
+    .result-banner {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .result-banner.show { display: block; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .stat-box .lbl { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .mobile-pane-switch { display: flex; }
+      .resizer { display: none; }
+      .split-container { height: calc(100vh - 102px); }
+      .pane-left, .pane-right {
+        width: 100% !important;
+        border-right: none;
+        display: none;
+      }
+      .pane-left.mobile-active, .pane-right.mobile-active {
+        display: block;
+      }
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; }
+      .topbar, .mobile-pane-switch, .resizer, .quiz-top-card, .btn-check-one, .quiz-submit-bar, .search-box, .toc-chips { display: none !important; }
+      .split-container { display: block; height: auto; overflow: visible; }
+      .pane-left, .pane-right { width: 100% !important; height: auto; overflow: visible; display: block !important; padding: 0; border: none; }
+      .feedback-box { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TIK KELAS VI</div>
+      <div class="brand-title">
+        <h1>Materi & Kuis Interaktif TIK — Kelas VI</h1>
+        <p>Split-Screen: Bacaan Materi (Kiri) &bull; Latihan Kuis 20 Soal (Kanan)</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-ghost" onclick="toggleFocusMateri()" title="Sembunyikan/tampilkan panel materi">⇄ Fokus Kuis</button>
+      <button class="btn-ghost" onclick="resetCurrentQuiz()" title="Ulangi kuis dari awal">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- Mobile Switcher -->
+  <div class="mobile-pane-switch">
+    <button class="mobile-pane-btn active" id="mobBtnMateri" onclick="setMobilePane('materi')">📖 Baca Materi</button>
+    <button class="mobile-pane-btn" id="mobBtnQuiz" onclick="setMobilePane('quiz')">✍️ Kerjakan Kuis</button>
+  </div>
+
+  <!-- Split-Screen Workspace -->
+  <main class="split-container" id="splitContainer">
+    <!-- LEFT PANE: MATERI -->
+    <section class="pane pane-left mobile-active" id="paneLeft" aria-label="Ringkasan Materi Pembelajaran">
+      <div class="materi-header-bar">
+        <span class="pane-label">📖 Ringkasan Materi</span>
+        <div class="search-box">
+          <input type="text" id="materiSearch" placeholder="Cari kata kunci materi..." oninput="renderMateri()" />
+        </div>
+      </div>
+      <div id="materiContent"></div>
+    </section>
+
+    <!-- DRAGGABLE DIVIDER -->
+    <div class="resizer" id="resizer" title="Geser untuk mengatur lebar panel"></div>
+
+    <!-- RIGHT PANE: INTERACTIVE QUIZ -->
+    <section class="pane pane-right" id="paneRight" aria-label="Latihan Soal Interaktif">
+      <div class="quiz-top-card">
+        <div class="quiz-stats-row">
+          <div class="quiz-mode-pills">
+            <button class="mode-pill active" id="modeAllBtn" onclick="setViewMode('all')">Semua Soal (20)</button>
+            <button class="mode-pill" id="modeSingleBtn" onclick="setViewMode('single')">Satu per Satu</button>
+          </div>
+          <div class="score-pill" id="scorePill">Terjawab: 0/20 &bull; Skor: —</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="q-nav-grid" id="qNavGrid"></div>
+      </div>
+
+      <!-- Result Banner -->
+      <div class="result-banner" id="resultBanner">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:1.05rem; color:var(--accent);" id="resultHeadline">Hasil Evaluasi Kuis</strong>
+            <p style="font-size:0.84rem; color:var(--text-muted);" id="resultSub">Pembahasan lengkap telah dibuka di setiap nomor soal.</p>
+          </div>
+          <button class="btn-ghost" onclick="resetCurrentQuiz()">↻ Coba Lagi</button>
+        </div>
+        <div class="result-grid">
+          <div class="stat-box"><div class="num" id="resScore">0</div><div class="lbl">Nilai Akhir (Maks 100)</div></div>
+          <div class="stat-box"><div class="num" id="resCorrect">0/20</div><div class="lbl">Jawaban Benar</div></div>
+          <div class="stat-box"><div class="num" id="resPg">0/7</div><div class="lbl">Pilihan Ganda</div></div>
+          <div class="stat-box"><div class="num" id="resPgk">0/10</div><div class="lbl">PG Kompleks</div></div>
+          <div class="stat-box"><div class="num" id="resIsian">0/3</div><div class="lbl">Isian (1 Kata)</div></div>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="quizQuestions"></div>
+
+      <!-- Bottom Submit Bar -->
+      <div class="quiz-submit-bar" id="quizSubmitBar">
+        <div style="font-size:0.85rem; color:var(--text-muted);">
+          Selesai mengerjakan? Klik tombol di samping untuk menghitung nilai dan membuka semua pembahasan.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="resetCurrentQuiz()">↻ Reset Jawaban</button>
+          <button class="btn-primary" onclick="gradeAllQuestions()">✔ Periksa Semua & Hitung Nilai</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GRADE_DATA = {"grade": "Kelas VI", "short": "Kelas 6", "accent": "#1e3a5f", "accentLight": "#dbeafe", "accentSoft": "#eff6ff", "accentBorder": "#93c5fd", "materi": {"sub": "RINGKASAN MATERI PEMBELAJARAN TIK • KELAS VI", "title": "JARINGAN KOMPUTER, TOPOLOGI, LAYANAN INTERNET & KEAMANAN DIGITAL", "meta": "SDIT Hidayatut Taufiq • Materi Bacaan Berbentuk Paragraf Lengkap", "sections": [{"heading": "1. Konsep Dasar Jaringan Komputer", "blocks": [{"type": "para", "runs": [{"t": "Jaringan komputer adalah sekumpulan dua atau lebih komputer serta perangkat elektronik lain yang saling terhubung melalui media kabel maupun sinyal nirkabel (Wi-Fi). Tujuan utama dibangunnya jaringan komputer adalah agar perangkat-perangkat tersebut dapat saling berkomunikasi, bertukar data, berbagi file, serta menggunakan sumber daya bersama seperti mesin cetak (printer) dan sambungan internet.", "b": false, "i": false}]}, {"type": "sub", "text": "A. Peran Client dan Server"}, {"type": "para", "runs": [{"t": "Dalam sebuah sistem jaringan komputer, terdapat dua peran utama yang saling bekerja sama, yaitu ", "b": false, "i": false}, {"t": "client", "b": true, "i": false}, {"t": " dan ", "b": false, "i": false}, {"t": "server", "b": true, "i": false}, {"t": ". ", "b": false, "i": false}, {"t": "Client (klien)", "b": true, "i": false}, {"t": " adalah komputer, laptop, atau telepon pintar yang dipakai pengguna sehari-hari untuk mengirimkan permintaan layanan maupun mengambil data. Sebaliknya, ", "b": false, "i": false}, {"t": "server (peladen)", "b": true, "i": false}, {"t": " merupakan komputer pusat berkapasitas besar yang bertugas menyimpan seluruh data utama serta melayani permintaan yang dikirim oleh para client melalui jaringan.", "b": false, "i": false}]}, {"type": "sub", "text": "B. Jenis Jaringan Berdasarkan Cakupan Wilayah"}, {"type": "para", "runs": [{"t": "Berdasarkan luas wilayah jangkauannya dari yang paling kecil hingga yang paling besar, jaringan komputer diurutkan menjadi ", "b": false, "i": false}, {"t": "LAN, MAN, dan WAN", "b": true, "i": false}, {"t": ". ", "b": false, "i": false}, {"t": "LAN (Local Area Network)", "b": true, "i": false}, {"t": " adalah jaringan lokal yang mencakup area terbatas, seperti satu ruang laboratorium komputer sekolah, satu rumah tinggal, atau satu gedung kantor. Di atasnya terdapat ", "b": false, "i": false}, {"t": "MAN (Metropolitan Area Network)", "b": true, "i": false}, {"t": ", yaitu jaringan yang menghubungkan beberapa gedung atau lokasi berbeda dalam satu wilayah kota besar, misalnya jaringan antarcabang kampus atau antarkantor pemerintahan dalam satu kota. Adapun cakupan yang paling luas adalah ", "b": false, "i": false}, {"t": "WAN (Wide Area Network)", "b": true, "i": false}, {"t": ", yang menjangkau wilayah antarkota, antarnegara, hingga antarbenua. ", "b": false, "i": false}, {"t": "Internet", "b": true, "i": false}, {"t": " disebut sebagai jaringan WAN terbesar di dunia karena menghubungkan jutaan jaringan komputer dari seluruh penjuru dunia.", "b": false, "i": false}]}]}, {"heading": "2. Perangkat Jaringan dan Alur Pengiriman Data", "blocks": [{"type": "para", "runs": [{"t": "Agar komputer di sekolah maupun perangkat di rumah dapat saling terhubung serta mengakses internet, dibutuhkan beberapa perangkat keras jaringan dengan fungsi yang saling melengkapi. Pertama, ", "b": false, "i": false}, {"t": "kartu jaringan (Network Interface Card / NIC)", "b": true, "i": false}, {"t": " adalah komponen yang terpasang di dalam komputer atau laptop supaya perangkat mampu terhubung ke jaringan, baik lewat kabel maupun Wi-Fi. Kedua, ", "b": false, "i": false}, {"t": "kabel jaringan (kabel UTP)", "b": true, "i": false}, {"t": " berperan sebagai jalur fisik pengiriman data antarperangkat pada jaringan berkabel.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Ketiga, ", "b": false, "i": false}, {"t": "switch", "b": true, "i": false}, {"t": " adalah perangkat jaringan yang memiliki banyak lubang sambungan (port) dan berfungsi membagi koneksi kabel ke banyak komputer dalam satu jaringan lokal (LAN). Keempat, ", "b": false, "i": false}, {"t": "access point", "b": true, "i": false}, {"t": " berfungsi memancarkan sinyal Wi-Fi sehingga perangkat seperti telepon pintar, laptop, dan televisi pintar dapat terhubung tanpa kabel. Kelima, ", "b": false, "i": false}, {"t": "router", "b": true, "i": false}, {"t": " bertugas sebagai pintu gerbang penghubung antara jaringan lokal (LAN) dengan jaringan luar (internet) sekaligus mengatur jalur lalu lintas data.", "b": false, "i": false}]}, {"type": "callout", "runs": [{"t": "Alur Pengiriman Data ke Internet: ", "b": true, "i": false}, {"t": "Ketika pengguna mengirim atau membuka data di internet, urutan perjalanannya dimulai dari Komputer atau HP, lalu melewati Kabel UTP atau sinyal Wi-Fi menuju Switch atau Access Point, kemudian diteruskan ke Router, dan akhirnya masuk ke jaringan Internet.", "b": false, "i": false}]}]}, {"heading": "3. Topologi Jaringan Komputer", "blocks": [{"type": "para", "runs": [{"t": "Topologi jaringan merupakan pola atau bentuk susunan hubungan antarkomputer dalam suatu jaringan. Pada ", "b": false, "i": false}, {"t": "Topologi Bintang (Star)", "b": true, "i": false}, {"t": ", setiap komputer dihubungkan secara terpisah ke satu perangkat pusat berupa switch atau hub. Kelebihan topologi ini adalah susunannya rapi, mudah dirawat, dan jika satu komputer klien mengalami kerusakan, komputer lain tetap dapat bekerja normal. Namun, kelemahannya terletak pada ketergantungan terhadap perangkat pusat; apabila switch mati, maka seluruh jaringan ikut terhenti.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Berbeda dengan itu, ", "b": false, "i": false}, {"t": "Topologi Bus", "b": true, "i": false}, {"t": " menghubungkan seluruh komputer pada satu jalur kabel utama memanjang yang dilengkapi konektor T dan penutup ujung kabel (terminator). Topologi ini hemat kabel, tetapi jika kabel utama terputus di satu titik, komunikasi di seluruh jaringan langsung terganggu. Sementara itu, ", "b": false, "i": false}, {"t": "Topologi Cincin (Ring)", "b": true, "i": false}, {"t": " menghubungkan komputer secara melingkar tertutup menggunakan kabel sehingga aliran data berjalan searah dan minim tabrakan, tetapi putusnya satu titik sambungan dapat menghentikan aliran data di seluruh lingkaran.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Jenis keempat adalah ", "b": false, "i": false}, {"t": "Topologi Mesh (Jala)", "b": true, "i": false}, {"t": ", di mana setiap komputer dihubungkan langsung ke banyak atau seluruh komputer lainnya. Kelebihan utamanya adalah keandalan yang sangat tinggi karena selalu tersedia jalur cadangan apabila satu kabel putus. Meskipun demikian, topologi Mesh membutuhkan sangat banyak kabel, pemasangannya rumit, dan biayanya sangat mahal. Oleh sebab itu, untuk sekolah kecil atau madrasah berdana terbatas yang hanya ingin menghubungkan 5 atau 6 komputer, topologi Mesh kurang tepat dan lebih disarankan menggunakan ", "b": false, "i": false}, {"t": "Topologi Bintang (Star)", "b": true, "i": false}, {"t": " karena jauh lebih hemat biaya, rapi, serta mudah dikelola.", "b": false, "i": false}]}]}, {"heading": "4. Pemecahan Masalah Jaringan (Troubleshooting)", "blocks": [{"type": "para", "runs": [{"t": "Dalam penggunaan sehari-hari, gangguan jaringan dapat dianalisis secara logis berdasarkan fungsi tiap perangkat. Jika di laboratorium komputer perangkat ", "b": false, "i": false}, {"t": "switch tetap menyala tetapi router mati", "b": true, "i": false}, {"t": ", komputer-komputer masih bisa saling berbagi file secara lokal lewat switch, tetapi koneksi ke internet terputus karena router adalah gerbang menuju internet. Apabila router di perpustakaan hanya memiliki 4 lubang port padahal ada 16 komputer berkabel yang harus disambungkan, solusi yang tepat adalah menambahkan ", "b": false, "i": false}, {"t": "switch dengan banyak port", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Kasus lain yang sering terjadi adalah ", "b": false, "i": false}, {"t": "satu laptop gagal tersambung ke Wi-Fi sekolah padahal laptop teman di sebelahnya terhubung dengan lancar", "b": true, "i": false}, {"t": ". Kondisi ini menandakan router sekolah bekerja normal dan kendalanya ada pada laptop yang bermasalah. Hal yang perlu diperiksa pada laptop tersebut meliputi apakah tombol atau fitur kartu Wi-Fi sudah aktif, apakah kata sandi Wi-Fi diketik tanpa kesalahan huruf, serta apakah nama jaringan (SSID) yang dipilih benar-benar milik sekolah. Sementara itu, jika koneksi internet pada puluhan komputer di tempat kursus terasa sangat lambat, langkah analisis awal yang tepat adalah memeriksa kondisi kabel jaringan, meninjau kapasitas paket kecepatan internet, serta mengatur ulang posisi access point.", "b": false, "i": false}]}]}, {"heading": "5. Ragam Layanan Internet", "blocks": [{"type": "para", "runs": [{"t": "Internet menyediakan beragam layanan yang memudahkan aktivitas belajar, bekerja, dan berkomunikasi. Layanan ", "b": false, "i": false}, {"t": "chatting", "b": true, "i": false}, {"t": " memungkinkan pengguna mengirim pesan teks maupun suara secara langsung (real-time) melalui aplikasi seperti WhatsApp, Telegram, dan LINE. Untuk menulis, mengelola, serta menerbitkan artikel pada situs pribadi, digunakan layanan ", "b": false, "i": false}, {"t": "blogging", "b": true, "i": false}, {"t": " melalui platform seperti Blogger atau WordPress. Selain itu, kegiatan mengambil atau menyalin dokumen dan file dari internet ke komputer pribadi disebut ", "b": false, "i": false}, {"t": "downloading", "b": true, "i": false}, {"t": ", sedangkan pengiriman surat resmi beserta lampiran berkas secara digital dilakukan memakai ", "b": false, "i": false}, {"t": "e-mail", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Di bidang ekonomi dan layanan publik, internet menghadirkan ", "b": false, "i": false}, {"t": "e-commerce (perdagangan elektronik)", "b": true, "i": false}, {"t": " untuk transaksi jual beli barang atau jasa secara daring, seperti membeli buku melalui Tokopedia atau Shopee. Terdapat pula layanan ", "b": false, "i": false}, {"t": "e-government (pemerintahan elektronik)", "b": true, "i": false}, {"t": " yang memudahkan masyarakat mengakses layanan resmi pemerintah secara daring, seperti membayar pajak daerah dan mendaftar dokumen kependudukan. Adapun dalam dunia pendidikan, layanan ", "b": false, "i": false}, {"t": "e-learning", "b": true, "i": false}, {"t": " dimanfaatkan untuk mengikuti kelas daring, mengerjakan kuis online, serta mengakses perpustakaan digital.", "b": false, "i": false}]}]}, {"heading": "6. Keamanan Jaringan dan Etika Digital", "blocks": [{"type": "para", "runs": [{"t": "Menghubungkan jaringan lokal (LAN) sekolah ke internet memerlukan perlindungan keamanan yang kuat. Salah satu komponen terpenting adalah ", "b": false, "i": false}, {"t": "firewall (dinding api)", "b": true, "i": false}, {"t": " yang dipasang di antara LAN dan internet untuk menyaring lalu lintas data mencurigakan. Apabila firewall dilepas, ancaman dan serangan siber dari internet akan jauh lebih mudah masuk ke jaringan lokal. Selain memasang firewall dan antivirus, jaringan Wi-Fi sekolah maupun rumah harus selalu dilindungi ", "b": false, "i": false}, {"t": "kata sandi (password) yang kuat", "b": true, "i": false}, {"t": " dan segera diganti apabila diketahui oleh orang asing.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Pengguna juga harus berhati-hati saat berada di tempat umum. ", "b": false, "i": false}, {"t": "Wi-Fi publik tanpa kata sandi", "b": true, "i": false}, {"t": " di bandara, stasiun, atau kafe tidak aman untuk memasukkan data pribadi, kata sandi akun, maupun transaksi penting karena data sangat rawan disadap. Begitu pula fitur ", "b": false, "i": false}, {"t": "Bluetooth", "b": true, "i": false}, {"t": " sebaiknya dimatikan ketika tidak digunakan di tempat umum agar perangkat tidak mudah diretas atau menerima kiriman file berbahaya dari orang asing.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Selain aspek teknis, setiap pengguna internet wajib mematuhi ", "b": false, "i": false}, {"t": "etika digital", "b": true, "i": false}, {"t": ". Saat menerima pesan berantai yang belum jelas kebenarannya, kita harus memeriksa sumber resminya terlebih dahulu dan tidak langsung menyebarkannya agar terhindar dari ", "b": false, "i": false}, {"t": "hoaks", "b": true, "i": false}, {"t": ". Dalam hal ", "b": false, "i": false}, {"t": "hak cipta", "b": true, "i": false}, {"t": ", kita tidak boleh mengunduh film atau karya dari situs ilegal/bajakan hanya karena gratis, dan saat menulis blog kita wajib mencantumkan sumber rujukan apabila mengutip tulisan orang lain. Terakhir, untuk menjaga ", "b": false, "i": false}, {"t": "privasi orang lain", "b": true, "i": false}, {"t": ", kita harus selalu meminta izin terlebih dahulu sebelum mengunggah foto, video, atau data pribadi teman ke blog maupun media sosial.", "b": false, "i": false}]}, {"type": "callout", "runs": [{"t": "Ringkasan Inti: ", "b": true, "i": false}, {"t": "Pahami urutan cakupan jaringan (LAN → MAN → WAN), fungsi perangkat dan alur data hingga ke internet, keunggulan serta kelemahan tiap topologi, cara menganalisis gangguan Wi-Fi dan router, ragam layanan internet, serta penerapan firewall, keamanan Wi-Fi publik, anti-hoaks, hak cipta, dan privasi digital.", "b": false, "i": false}]}]}]}, "soal": [{"id": "Q01", "tipe": "PG", "pertanyaan": "Aktivitas mengambil atau menyalin dokumen, gambar, dan berbagai informasi dari situs internet ke komputer pribadi disebut...", "opsi": {"A": "downloading", "B": "networking", "C": "topologi bus", "D": "e-government"}, "kunci": "A", "pembahasan": "Downloading adalah kegiatan mengunduh atau mengambil dokumen dan informasi dari internet ke perangkat pengguna.", "poin": 5, "bloom": "C1"}, {"id": "Q02", "tipe": "PGK", "pertanyaan": "Aplikasi manakah di bawah ini yang termasuk layanan chatting untuk bertukar pesan teks secara langsung (real-time)? (Pilih semua jawaban yang benar)", "opsi": {"A": "WhatsApp", "B": "Telegram", "C": "WordPress", "D": "Blogger"}, "kunci": "A,B", "pembahasan": "WhatsApp dan Telegram adalah contoh aplikasi chatting (pesan instan), sedangkan WordPress dan Blogger adalah platform blogging.", "poin": 5, "bloom": "C1"}, {"id": "Q03", "tipe": "ISIAN", "pertanyaan": "Layanan internet yang melayani transaksi pembelian dan penjualan barang atau jasa secara daring, seperti melalui Tokopedia atau Shopee, disebut...", "opsi": {}, "kunci": "E-Commerce", "pembahasan": "E-Commerce (perdagangan elektronik) adalah layanan transaksi jual beli barang atau jasa secara daring melalui internet.", "poin": 5, "bloom": "C1"}, {"id": "Q04", "tipe": "PG", "pertanyaan": "Susunan jaringan yang menghubungkan seluruh komputer pada satu kabel utama memanjang memakai T-Connector dan terminator di kedua ujungnya disebut topologi...", "opsi": {"A": "Bintang", "B": "Bus", "C": "Cincin", "D": "Mesh"}, "kunci": "B", "pembahasan": "Topologi Bus berciri khas satu jalur kabel utama memanjang yang dilengkapi konektor T (T-Connector) dan penutup terminator di kedua ujungnya.", "poin": 5, "bloom": "C2"}, {"id": "Q05", "tipe": "PGK", "pertanyaan": "Pernyataan manakah yang BENAR mengenai susunan dan sifat kerja Topologi Bintang (Star)? (Pilih semua jawaban yang benar)", "opsi": {"A": "Seluruh komputer klien dihubungkan secara terpisah ke satu perangkat pusat seperti Switch atau Hub", "B": "Semua komputer terhubung pada satu jalur kabel lurus dengan terminator di kedua ujungnya", "C": "Apabila satu komputer klien mengalami gangguan, komputer lain dalam jaringan tetap dapat beroperasi", "D": "Setiap komputer dihubungkan langsung menggunakan kabel terpisah ke semua komputer lainnya"}, "kunci": "A,C", "pembahasan": "Pada Topologi Bintang, semua perangkat terhubung ke satu pusat (Switch/Hub) sehingga kerusakan satu klien tidak memutus klien lain. Terminator milik Bus, sedangkan koneksi ke semua komputer milik Mesh.", "poin": 5, "bloom": "C2"}, {"id": "Q06", "tipe": "PGK", "pertanyaan": "Tindakan manakah yang SESUAI dengan etika berinternet yang baik saat berinteraksi dan berkarya secara daring? (Pilih semua jawaban yang benar)", "opsi": {"A": "Menghargai perbedaan pendapat pengguna lain ketika berdiskusi di ruang daring", "B": "Menggunakan pilihan bahasa yang santun dan sopan saat mengirim pesan atau komentar", "C": "Meminta izin pemilik karya serta mencantumkan sumber saat mengutip tulisan orang lain", "D": "Menjaga privasi teman dengan tidak mengunggah data atau foto pribadinya sembarangan"}, "kunci": "A,B,C,D", "pembahasan": "Keempat tindakan tersebut mencerminkan etika digital yang benar: menghormati pendapat, berbahasa sopan, menghargai hak cipta, dan melindungi privasi orang lain.", "poin": 5, "bloom": "C2"}, {"id": "Q07", "tipe": "ISIAN", "pertanyaan": "Layanan publik resmi pemerintah secara daring, seperti pendaftaran dokumen kependudukan dan pembayaran pajak daerah, disebut...", "opsi": {}, "kunci": "E-Government", "pembahasan": "E-Government adalah layanan pemerintahan secara daring untuk memudahkan masyarakat mengakses pelayanan publik seperti pajak dan pendaftaran online.", "poin": 5, "bloom": "C2"}, {"id": "Q08", "tipe": "PG", "pertanyaan": "Dalam instalasi jaringan berkabel di ruang laboratorium sekolah, fungsi utama kabel UTP yang menghubungkan komputer ke switch adalah sebagai...", "opsi": {"A": "mesin pemancar sinyal Wi-Fi ke seluruh kota", "B": "alat penyimpanan seluruh data penting siswa", "C": "jalur pengiriman data antarperangkat", "D": "perangkat pencetak dokumen tugas di kertas"}, "kunci": "C", "pembahasan": "Kabel jaringan (UTP) berfungsi sebagai media fisik atau jalur pengiriman data antarperangkat dalam jaringan berkabel.", "poin": 5, "bloom": "C3"}, {"id": "Q09", "tipe": "PGK", "pertanyaan": "Sebuah sekolah ingin membangun jaringan LAN berkabel untuk 20 komputer di ruang praktik sekaligus menghubungkannya ke internet. Perangkat yang WAJIB disediakan adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Switch untuk membagi koneksi kabel ke seluruh komputer di ruang praktik", "B": "Mesin printer warna sebagai syarat mutlak agar sinyal internet menyala", "C": "Kabel jaringan (UTP) sebagai jalur fisik pengiriman data antarperangkat", "D": "Router sebagai penghubung jaringan lokal ruang praktik dengan internet"}, "kunci": "A,C,D", "pembahasan": "Membangun LAN berkabel yang terhubung internet membutuhkan switch, kabel jaringan, dan router. Printer bersifat tambahan dan bukan syarat koneksi jaringan.", "poin": 5, "bloom": "C3"}, {"id": "Q10", "tipe": "PGK", "pertanyaan": "Dari beberapa kebiasaan berikut, tindakan manakah yang BERISIKO mengancam keamanan perangkat dan jaringan? (Pilih semua jawaban yang benar)", "opsi": {"A": "Membiarkan Bluetooth aktif terus-menerus saat berada di area publik yang ramai", "B": "Melindungi setiap akun dengan kata sandi yang kuat, panjang, dan unik", "C": "Memasang sistem firewall di antara jaringan lokal sekolah dan internet", "D": "Langsung menerima kiriman file dari perangkat milik orang yang tidak dikenal"}, "kunci": "A,D", "pembahasan": "Menyalakan Bluetooth terus-menerus di tempat umum dan menerima file orang asing rawan peretasan/malware, sedangkan sandi kuat dan firewall justru melindungi keamanan.", "poin": 5, "bloom": "C3"}, {"id": "Q11", "tipe": "ISIAN", "pertanyaan": "Supaya sebuah laptop siswa dapat tersambung ke access point sekolah melalui sinyal Wi-Fi, laptop tersebut harus memiliki kartu ... serta kata sandi yang benar.", "opsi": {}, "kunci": "Jaringan", "pembahasan": "Kartu jaringan (NIC/Wi-Fi) dipasang pada laptop agar perangkat mampu menangkap sinyal access point dan terhubung ke jaringan.", "poin": 5, "bloom": "C3"}, {"id": "Q12", "tipe": "PG", "pertanyaan": "Dalam sistem jaringan komputer sekolah, perbandingan peran antara komputer client dan komputer server yang paling tepat adalah...", "opsi": {"A": "server dipakai siswa mengetik, sedangkan client menyimpan semua arsip utama", "B": "client meminta layanan data, sedangkan server melayani serta menyimpan data", "C": "client dan server sama-sama bekerja terpisah tanpa memerlukan jalur jaringan", "D": "client bertugas melayani server agar seluruh jaringan tidak memakai kabel UTP"}, "kunci": "B", "pembahasan": "Client adalah perangkat pengguna yang mengirimkan permintaan layanan/data, sedangkan server adalah komputer pusat yang menyimpan data dan melayani permintaan client.", "poin": 5, "bloom": "C4"}, {"id": "Q13", "tipe": "PG", "pertanyaan": "Di ruang komputer sekolah, perangkat switch tetap menyala normal tetapi perangkat router mati mendadak karena aliran listriknya terputus. Dampak langsung yang terjadi adalah...", "opsi": {"A": "komputer masih bisa berbagi file lewat switch, tetapi internet putus", "B": "semua komputer rusak total dan tidak dapat membuka aplikasi pengolah kata", "C": "komputer gagal berbagi file lokal, namun akses internet tetap berjalan lancar", "D": "seluruh komputer tetap lancar membuka situs web tanpa gangguan sedikit pun"}, "kunci": "A", "pembahasan": "Switch mengatur lalu lintas jaringan lokal (LAN) sehingga berbagi file lokal tetap berjalan, sementara matinya router memutus gerbang menuju internet.", "poin": 5, "bloom": "C4"}, {"id": "Q14", "tipe": "PGK", "pertanyaan": "Laptop milik Dimas gagal tersambung ke Wi-Fi perpustakaan sekolah, padahal laptop milik teman di sebelahnya tersambung dengan lancar. Analisis penyebab serta hal yang perlu diperiksa pada laptop Dimas adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Router perpustakaan bekerja normal karena perangkat lain bisa terhubung dengan lancar", "B": "Periksa apakah tombol atau fitur kartu Wi-Fi pada laptop Dimas sudah dalam keadaan aktif", "C": "Periksa ketepatan pengetikan kata sandi Wi-Fi serta nama jaringan (SSID) yang dipilih", "D": "Ganti router perpustakaan dengan mesin printer baru karena sinyal Wi-Fi pasti rusak total"}, "kunci": "A,B,C", "pembahasan": "Karena laptop lain bisa konek, router sekolah normal dan kendalanya ada pada laptop Dimas; periksa status Wi-Fi, ketepatan kata sandi, dan pilihan SSID.", "poin": 5, "bloom": "C4"}, {"id": "Q15", "tipe": "PGK", "pertanyaan": "Sebuah madrasah kecil berdana terbatas ingin menghubungkan 6 komputer dan berencana memakai Topologi Mesh. Penilaian berdasarkan kelebihan, kelemahan, dan saran alternatif yang TEPAT adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Pilihan Topologi Mesh kurang tepat karena membutuhkan sangat banyak kabel dan biayanya mahal", "B": "Kelebihan Topologi Mesh memang sangat andal karena memiliki banyak jalur cadangan bila satu kabel putus", "C": "Topologi Mesh paling murah biayanya karena hanya memakai satu jalur kabel pendek tanpa switch", "D": "Sebagai alternatif yang lebih hemat, rapi, dan mudah dirawat, madrasah disarankan memakai Topologi Bintang"}, "kunci": "A,B,D", "pembahasan": "Mesh sangat andal karena banyak jalur cadangan, tetapi boros kabel, rumit, dan mahal sehingga kurang tepat untuk sekolah berdana terbatas; Topologi Bintang (Star) jauh lebih sesuai.", "poin": 5, "bloom": "C4"}, {"id": "Q16", "tipe": "PGK", "pertanyaan": "Ruang komputer sekolah akan menyambungkan jaringan lokal (LAN) ke internet. Langkah keamanan utama beserta alasan logisnya yang PALING TEPAT diterapkan adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Melepas seluruh sistem keamanan dan antivirus agar kecepatan internet meningkat drastis", "B": "Memasang firewall di antara LAN dan internet untuk menyaring lalu lintas data mencurigakan", "C": "Membuka akses Wi-Fi sekolah tanpa kata sandi supaya seluruh warga di sekitar pagar ikut memakai", "D": "Melindungi jaringan Wi-Fi dengan kata sandi kuat serta memasang antivirus guna mencegah malware dan akses ilegal"}, "kunci": "B,D", "pembahasan": "Memasang firewall untuk menyaring serangan dari internet serta melindungi jaringan dengan kata sandi kuat dan antivirus adalah langkah keamanan utama saat LAN terhubung ke internet.", "poin": 5, "bloom": "C4"}, {"id": "Q17", "tipe": "PG", "pertanyaan": "Sayap Utara memakai topologi Bus dan kabel utamanya terputus, sedangkan Sayap Selatan memakai topologi Bintang dan satu komputer kliennya rusak. Perbandingan dampaknya yang paling tepat adalah...", "opsi": {"A": "Sayap Utara tetap lancar semua, sedangkan Sayap Selatan mati total seluruhnya", "B": "kedua sayap bangunan sama-sama mati total dan tidak bisa dinyalakan kembali", "C": "Sayap Utara terganggu, sedangkan komputer lain di Sayap Selatan tetap aktif", "D": "kedua sayap bangunan sama sekali tidak mengalami gangguan komunikasi data"}, "kunci": "C", "pembahasan": "Pada topologi Bus, putusnya kabel utama mengganggu seluruh jaringan; pada topologi Bintang, rusaknya satu komputer klien tidak mengganggu komputer lainnya.", "poin": 5, "bloom": "C5"}, {"id": "Q18", "tipe": "PG", "pertanyaan": "Bagus menemukan situs tidak resmi yang menyediakan unduhan film bioskop terbaru secara gratis dan berniat mengunduhnya. Pertimbangan etis paling tepat untuk Bagus adalah...", "opsi": {"A": "boleh dilakukan, asalkan film tersebut ditonton sendiri tanpa ketahuan guru", "B": "boleh dilakukan, karena file di situs tersebut ditawarkan secara gratis", "C": "boleh dilakukan, karena sudah banyak pengguna lain yang ikut mengunduhnya", "D": "sebaiknya tidak dilakukan, karena tindakan itu melanggar hak cipta"}, "kunci": "D", "pembahasan": "Mengunduh film dari situs ilegal/tidak resmi melanggar hak cipta pembuat karya meskipun gratis, sehingga tidak boleh dilakukan.", "poin": 5, "bloom": "C5"}, {"id": "Q19", "tipe": "PGK", "pertanyaan": "Saat menunggu kereta di stasiun, Kevin menyambungkan HP-nya ke Wi-Fi umum tanpa kata sandi lalu mengetikkan data akun dan informasi penting miliknya. Evaluasi, alasan, serta saran bijak untuk Kevin adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Tindakan Kevin tidak tepat karena Wi-Fi publik tanpa kata sandi tidak aman untuk data rahasia", "B": "Tindakan Kevin sudah tepat asalkan sinyal Wi-Fi di stasiun tersebut terasa sangat cepat", "C": "Data penting yang dikirim lewat Wi-Fi publik terbuka sangat rawan disadap pihak tidak bertanggung jawab", "D": "Kevin disarankan menunda memasukkan data penting dan memakai jaringan pribadi yang aman atau paket data sendiri"}, "kunci": "A,C,D", "pembahasan": "Wi-Fi publik tanpa sandi rawan penyadapan; pengguna sebaiknya tidak memasukkan data penting dan memilih jaringan pribadi/paket data seluler yang aman.", "poin": 5, "bloom": "C5"}, {"id": "Q20", "tipe": "PGK", "pertanyaan": "Nadia mengelola blog sekolah, lalu mengunggah foto teman sekelasnya tanpa persetujuan serta menyalin penuh artikel orang lain tanpa menuliskan sumbernya. Penilaian etika serta nasihat yang TEPAT untuk Nadia adalah... (Pilih semua jawaban yang benar)", "opsi": {"A": "Tindakan Nadia melanggar etika digital karena mengabaikan privasi teman dan hak cipta penulis", "B": "Mengunggah foto orang lain tanpa izin melanggar hak privasi sehingga sebaiknya segera meminta izin atau menghapusnya", "C": "Menyalin tulisan orang lain tanpa mencantumkan sumber termasuk plagiarisme yang tidak menghargai karya orang lain", "D": "Nadia perlu membiasakan menulis dengan kata-kata sendiri serta selalu mencantumkan sumber rujukan bila mengutip"}, "kunci": "A,B,C,D", "pembahasan": "Keempat pernyataan tersebut tepat: tindakan Nadia melanggar privasi dan hak cipta; ia harus meminta izin sebelum mengunggah foto teman serta mencantumkan sumber saat mengutip.", "poin": 5, "bloom": "C5"}]};
+
+    let viewMode = 'all';
+    let singleIndex = 0;
+    let materiHidden = false;
+
+    let state = { answers: {}, checked: {}, submittedAll: false };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escQ})`, 'gi');
+      return safe.replace(regex, '<mark class="hl">$1</mark>');
+    }
+
+    function renderRuns(runs, query) {
+      return runs.map(r => {
+        let content = highlightText(r.t, query);
+        if (r.b) content = `<strong>${content}</strong>`;
+        if (r.i) content = `<em>${content}</em>`;
+        return content;
+      }).join('');
+    }
+
+    function renderMateri() {
+      const mat = GRADE_DATA.materi;
+      const query = document.getElementById('materiSearch').value.trim();
+
+      let tocHtml = '<div class="toc-chips">';
+      mat.sections.forEach((sec, idx) => {
+        tocHtml += `<button class="toc-chip" onclick="scrollToSection('sec_${idx}')">${escapeHtml(sec.heading)}</button>`;
+      });
+      tocHtml += '</div>';
+
+      let html = `
+        <div class="materi-banner">
+          <div class="sub">${escapeHtml(mat.sub)}</div>
+          <h2>${escapeHtml(mat.title)}</h2>
+          <div class="meta">${escapeHtml(mat.meta)}</div>
+        </div>
+        ${tocHtml}
+      `;
+
+      mat.sections.forEach((sec, idx) => {
+        html += `<div class="materi-section" id="sec_${idx}">`;
+        html += `<h3>${highlightText(sec.heading, query)}</h3>`;
+        sec.blocks.forEach(blk => {
+          if (blk.type === 'sub') {
+            html += `<div class="materi-sub">${highlightText(blk.text, query)}</div>`;
+          } else if (blk.type === 'callout') {
+            html += `<div class="materi-callout">${renderRuns(blk.runs, query)}</div>`;
+          } else {
+            html += `<p class="materi-para">${renderRuns(blk.runs, query)}</p>`;
+          }
+        });
+        html += `</div>`;
+      });
+
+      document.getElementById('materiContent').innerHTML = html;
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function isAnswered(q, ans) {
+      if (q.tipe === 'PG') return typeof ans === 'string' && ans.length > 0;
+      if (q.tipe === 'PGK') return Array.isArray(ans) && ans.length > 0;
+      if (q.tipe === 'ISIAN') return typeof ans === 'string' && ans.trim().length > 0;
+      return false;
+    }
+
+    function evaluateQuestion(q, ans) {
+      if (q.tipe === 'PG') {
+        return ans === q.kunci;
+      }
+      if (q.tipe === 'PGK') {
+        if (!Array.isArray(ans)) return false;
+        const expected = q.kunci.split(',').map(s => s.trim()).sort().join(',');
+        const actual = [...ans].map(s => s.trim()).sort().join(',');
+        return expected === actual;
+      }
+      if (q.tipe === 'ISIAN') {
+        if (typeof ans !== 'string') return false;
+        const cleanUser = ans.trim().toLowerCase().replace(/\s+/g, ' ');
+        const cleanKey = q.kunci.trim().toLowerCase().replace(/\s+/g, ' ');
+        return cleanUser === cleanKey;
+      }
+      return false;
+    }
+
+    function getTypeLabel(tipe) {
+      if (tipe === 'PG') return 'Pilihan Ganda';
+      if (tipe === 'PGK') return 'PG Kompleks (Pilih >1)';
+      if (tipe === 'ISIAN') return 'Isian Singkat (1 Kata)';
+      return tipe;
+    }
+
+    function renderQuiz() {
+      const questions = GRADE_DATA.soal;
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let totalScore = 0;
+      let pgOk = 0, pgkOk = 0, isianOk = 0;
+
+      let navHtml = '';
+      questions.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const hasAns = isAnswered(q, ans);
+        if (hasAns) answeredCount++;
+
+        const isChecked = state.submittedAll || !!state.checked[q.id];
+        const ok = evaluateQuestion(q, ans);
+        if (isChecked && ok) {
+          correctCount++;
+          totalScore += q.poin;
+          if (q.tipe === 'PG') pgOk++;
+          if (q.tipe === 'PGK') pgkOk++;
+          if (q.tipe === 'ISIAN') isianOk++;
+        }
+
+        let cls = 'q-nav-dot';
+        if (viewMode === 'single' && idx === singleIndex) cls += ' current';
+        if (isChecked) {
+          cls += ok ? ' correct' : ' wrong';
+        } else if (hasAns) {
+          cls += ' answered';
+        }
+
+        navHtml += `<button class="${cls}" onclick="jumpToQuestion(${idx})" title="${q.id} (${q.tipe})">${idx + 1}</button>`;
+      });
+
+      document.getElementById('qNavGrid').innerHTML = navHtml;
+      document.getElementById('progressBar').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+      const anyChecked = state.submittedAll || Object.keys(state.checked).length > 0;
+      document.getElementById('scorePill').innerHTML = anyChecked
+        ? `Terjawab: ${answeredCount}/${questions.length} &bull; Skor: ${totalScore}/100`
+        : `Terjawab: ${answeredCount}/${questions.length} &bull; Skor: —`;
+
+      const resBanner = document.getElementById('resultBanner');
+      if (state.submittedAll) {
+        resBanner.classList.add('show');
+        document.getElementById('resScore').textContent = totalScore;
+        document.getElementById('resCorrect').textContent = `${correctCount}/20`;
+        document.getElementById('resPg').textContent = `${pgOk}/7`;
+        document.getElementById('resPgk').textContent = `${pgkOk}/10`;
+        document.getElementById('resIsian').textContent = `${isianOk}/3`;
+
+        let predikat = 'Terus Berlatih!';
+        if (totalScore >= 90) predikat = 'Luar Biasa! Mumtaz! 🌟';
+        else if (totalScore >= 75) predikat = 'Bagus Sekali! 👏';
+        else if (totalScore >= 60) predikat = 'Cukup Baik, Ayo Tingkatkan! 💪';
+        document.getElementById('resultHeadline').textContent = `Hasil Evaluasi ${GRADE_DATA.grade}: ${predikat}`;
+      } else {
+        resBanner.classList.remove('show');
+      }
+
+      const listToRender = viewMode === 'single' ? [questions[singleIndex]] : questions;
+      let cardsHtml = '';
+
+      listToRender.forEach(q => {
+        const realIdx = questions.findIndex(item => item.id === q.id);
+        const ans = state.answers[q.id];
+        const isChecked = state.submittedAll || !!state.checked[q.id];
+        const ok = evaluateQuestion(q, ans);
+
+        let cardCls = 'q-card';
+        if (isChecked) cardCls += ok ? ' state-correct' : ' state-wrong';
+
+        cardsHtml += `<article class="${cardCls}" id="card_${q.id}">`;
+        cardsHtml += `
+          <div class="q-meta">
+            <div class="q-badges">
+              <span class="badge badge-id">No. ${realIdx + 1} (${q.id})</span>
+              <span class="badge badge-type">${getTypeLabel(q.tipe)}</span>
+              <span class="badge badge-bloom">${q.bloom}</span>
+            </div>
+            <span class="badge badge-poin">${q.poin} Poin</span>
+          </div>
+          <div class="q-text">${escapeHtml(q.pertanyaan)}</div>
+        `;
+
+        if (q.tipe === 'PG' || q.tipe === 'PGK') {
+          const inputType = q.tipe === 'PG' ? 'radio' : 'checkbox';
+          const correctKeys = q.kunci.split(',').map(s => s.trim());
+          cardsHtml += `<div class="options-list">`;
+          Object.entries(q.opsi).forEach(([optKey, optText]) => {
+            const isSel = q.tipe === 'PG'
+              ? ans === optKey
+              : (Array.isArray(ans) && ans.includes(optKey));
+
+            let optCls = 'option-item';
+            if (isSel) optCls += ' selected';
+            if (isChecked) {
+              if (correctKeys.includes(optKey)) {
+                optCls += ' opt-correct';
+              } else if (isSel && !correctKeys.includes(optKey)) {
+                optCls += ' opt-wrong';
+              }
+            }
+
+            cardsHtml += `
+              <label class="${optCls}">
+                <input type="${inputType}" name="q_${q.id}" value="${optKey}" ${isSel ? 'checked' : ''}
+                  onchange="handleOptionChange('${q.id}', '${optKey}', '${q.tipe}')" />
+                <span class="option-key">${optKey}.</span>
+                <span>${escapeHtml(optText)}</span>
+              </label>
+            `;
+          });
+          cardsHtml += `</div>`;
+        } else if (q.tipe === 'ISIAN') {
+          const val = typeof ans === 'string' ? ans : '';
+          let inpCls = 'isian-input';
+          if (isChecked) inpCls += ok ? ' inp-correct' : ' inp-wrong';
+          cardsHtml += `
+            <div class="isian-wrap">
+              <input type="text" class="${inpCls}" placeholder="Ketik 1 kata jawaban..." value="${escapeHtml(val)}"
+                oninput="handleIsianInput('${q.id}', this.value)"
+                onkeydown="if(event.key==='Enter'){checkSingleQuestion('${q.id}');}" />
+              <span class="isian-hint">Petunjuk: Isi dengan tepat 1 kata (tidak peka huruf besar/kecil).</span>
+            </div>
+          `;
+        }
+
+        cardsHtml += `
+          <div class="q-footer-actions">
+            <button class="btn-check-one" onclick="checkSingleQuestion('${q.id}')">
+              ${isChecked ? '✔ Sudah Diperiksa' : 'Periksa Nomor Ini'}
+            </button>
+          </div>
+        `;
+
+        const fbCls = `feedback-box ${isChecked ? 'show' : ''} ${ok ? 'fb-ok' : 'fb-bad'}`;
+        cardsHtml += `
+          <div class="${fbCls}">
+            <span class="feedback-title">${ok ? '✅ Jawaban Benar!' : `❌ Kurang Tepat — Kunci Jawaban: ${escapeHtml(q.kunci)}`}</span>
+            <div><strong>Pembahasan:</strong> ${escapeHtml(q.pembahasan)}</div>
+          </div>
+        `;
+
+        if (viewMode === 'single') {
+          cardsHtml += `
+            <div class="single-nav">
+              <button class="btn-ghost" ${singleIndex === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="stepSingle(-1)">← Sebelumnya</button>
+              <span style="font-size:0.84rem; font-weight:700; color:var(--text-muted); align-self:center;">Soal ${singleIndex + 1} dari ${questions.length}</span>
+              <button class="btn-ghost" ${singleIndex === questions.length - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="stepSingle(1)">Berikutnya →</button>
+            </div>
+          `;
+        }
+
+        cardsHtml += `</article>`;
+      });
+
+      document.getElementById('quizQuestions').innerHTML = cardsHtml;
+    }
+
+    function handleOptionChange(qId, optKey, tipe) {
+      if (tipe === 'PG') {
+        state.answers[qId] = optKey;
+      } else {
+        const cur = Array.isArray(state.answers[qId]) ? [...state.answers[qId]] : [];
+        const idx = cur.indexOf(optKey);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(optKey);
+        state.answers[qId] = cur;
+      }
+      renderQuiz();
+    }
+
+    function handleIsianInput(qId, val) {
+      state.answers[qId] = val;
+      let answeredCount = 0;
+      GRADE_DATA.soal.forEach((q) => {
+        if (isAnswered(q, state.answers[q.id])) answeredCount++;
+      });
+      document.getElementById('progressBar').style.width = `${(answeredCount / GRADE_DATA.soal.length) * 100}%`;
+    }
+
+    function checkSingleQuestion(qId) {
+      state.checked[qId] = true;
+      renderQuiz();
+    }
+
+    function gradeAllQuestions() {
+      state.submittedAll = true;
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCurrentQuiz() {
+      state = { answers: {}, checked: {}, submittedAll: false };
+      singleIndex = 0;
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('modeAllBtn').classList.toggle('active', mode === 'all');
+      document.getElementById('modeSingleBtn').classList.toggle('active', mode === 'single');
+      renderQuiz();
+    }
+
+    function stepSingle(delta) {
+      const total = GRADE_DATA.soal.length;
+      singleIndex = Math.max(0, Math.min(total - 1, singleIndex + delta));
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToQuestion(idx) {
+      if (viewMode === 'single') {
+        singleIndex = idx;
+        renderQuiz();
+      } else {
+        const qId = GRADE_DATA.soal[idx].id;
+        const card = document.getElementById(`card_${qId}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setMobilePane(pane) {
+      const left = document.getElementById('paneLeft');
+      const right = document.getElementById('paneRight');
+      const btnM = document.getElementById('mobBtnMateri');
+      const btnQ = document.getElementById('mobBtnQuiz');
+      if (pane === 'materi') {
+        left.classList.add('mobile-active');
+        right.classList.remove('mobile-active');
+        btnM.classList.add('active');
+        btnQ.classList.remove('active');
+      } else {
+        right.classList.add('mobile-active');
+        left.classList.remove('mobile-active');
+        btnQ.classList.add('active');
+        btnM.classList.remove('active');
+      }
+    }
+
+    function toggleFocusMateri() {
+      materiHidden = !materiHidden;
+      const left = document.getElementById('paneLeft');
+      const resizer = document.getElementById('resizer');
+      if (materiHidden) {
+        left.style.display = 'none';
+        resizer.style.display = 'none';
+      } else {
+        left.style.display = '';
+        resizer.style.display = '';
+      }
+    }
+
+    // Draggable Split Resizer
+    (function initResizer() {
+      const resizer = document.getElementById('resizer');
+      const leftPane = document.getElementById('paneLeft');
+      const container = document.getElementById('splitContainer');
+      let isDragging = false;
+
+      resizer.addEventListener('mousedown', () => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const rect = container.getBoundingClientRect();
+        let newLeftWidth = e.clientX - rect.left;
+        const minW = 280;
+        const maxW = rect.width - 320;
+        if (newLeftWidth < minW) newLeftWidth = minW;
+        if (newLeftWidth > maxW) newLeftWidth = maxW;
+        leftPane.style.width = `${newLeftWidth}px`;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          resizer.classList.remove('dragging');
+          document.body.style.cursor = '';
+        }
+      });
+    })();
+
+    // Initialize
+    renderMateri();
+    renderQuiz();
+  </script>
+</body>
+</html>
