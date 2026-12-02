@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materi & Kuis Interaktif TIK — Kelas V (SDIT Hidayatut Taufiq)</title>
+  <style>
+    :root {
+      --accent: #0f4c5c;
+      --accent-light: #ccfbf1;
+      --accent-soft: #f0fdfa;
+      --accent-border: #5eead4;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --bad-bg: #fee2e2;
+      --bad-border: #dc2626;
+      --bad-text: #7f1d1d;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+
+    body { display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Header Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 11px;
+      border-radius: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-title h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Top Right Controls */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    .mobile-pane-switch {
+      display: none;
+      background: #f1f5f9;
+      padding: 4px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .mobile-pane-btn {
+      flex: 1;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mobile-pane-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Split Screen Main Container */
+    .split-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      height: calc(100vh - 58px);
+    }
+
+    .pane {
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 24px 48px;
+      scroll-behavior: smooth;
+    }
+
+    .pane-left {
+      width: 47%;
+      min-width: 300px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-right {
+      flex: 1;
+      min-width: 320px;
+      background: #f8fafc;
+    }
+
+    /* Draggable Resizer */
+    .resizer {
+      width: 7px;
+      background: #e2e8f0;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .resizer:hover, .resizer.dragging { background: var(--accent); }
+    .resizer::after {
+      content: "⋮";
+      color: #64748b;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .resizer:hover::after, .resizer.dragging::after { color: #fff; }
+
+    /* Left Pane: Materi Styling */
+    .materi-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pane-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 240px;
+      min-width: 160px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+
+    .materi-banner {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .materi-banner .sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+    .materi-banner h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .materi-banner .meta {
+      font-size: 0.8rem;
+      font-style: italic;
+      opacity: 0.9;
+    }
+
+    .toc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .toc-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toc-chip:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .materi-section {
+      margin-bottom: 20px;
+    }
+    .materi-section h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent-border);
+      margin-bottom: 10px;
+    }
+    .materi-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 10px 0 6px;
+    }
+    .materi-para {
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: #1e293b;
+      text-align: justify;
+      margin-bottom: 10px;
+    }
+    .materi-callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: #1e293b;
+      margin: 12px 0;
+    }
+    mark.hl {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Right Pane: Quiz Styling */
+    .quiz-top-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .quiz-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .quiz-mode-pills {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .score-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-wrap {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .q-nav-dot {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .q-nav-dot:hover { border-color: var(--accent); color: var(--accent); }
+    .q-nav-dot.answered { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+    .q-nav-dot.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .q-nav-dot.wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+    .q-nav-dot.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+    .q-card.state-correct { border-left: 5px solid var(--ok-border); }
+    .q-card.state-wrong { border-left: 5px solid var(--bad-border); }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .badge-id { background: var(--accent); color: #fff; }
+    .badge-type { background: #e2e8f0; color: #1e293b; }
+    .badge-bloom { background: var(--accent-light); color: var(--accent); }
+    .badge-poin { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .q-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .option-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .option-item input { margin-top: 3px; accent-color: var(--accent); cursor: pointer; transform: scale(1.1); }
+    .option-key {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 20px;
+    }
+
+    .option-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .option-item.opt-correct {
+      border-color: var(--ok-border) !important;
+      background: var(--ok-bg) !important;
+      color: var(--ok-text);
+    }
+    .option-item.opt-wrong {
+      border-color: var(--bad-border) !important;
+      background: var(--bad-bg) !important;
+      color: var(--bad-text);
+    }
+
+    /* ISIAN Input */
+    .isian-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .isian-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .isian-input:focus { border-color: var(--accent); }
+    .isian-input.inp-correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+    .isian-input.inp-wrong { border-color: var(--bad-border); background: var(--bad-bg); color: var(--bad-text); }
+    .isian-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+    .q-footer-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-check-one {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-check-one:hover { background: var(--accent); color: #fff; }
+
+    /* Explanation Box */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.fb-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .feedback-box.fb-bad {
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: var(--bad-text);
+    }
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Bottom Action Bar */
+    .quiz-submit-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Single Question Nav Footer */
+    .single-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Result Summary Banner */
+    .result-banner {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .result-banner.show { display: block; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .stat-box .lbl { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .mobile-pane-switch { display: flex; }
+      .resizer { display: none; }
+      .split-container { height: calc(100vh - 102px); }
+      .pane-left, .pane-right {
+        width: 100% !important;
+        border-right: none;
+        display: none;
+      }
+      .pane-left.mobile-active, .pane-right.mobile-active {
+        display: block;
+      }
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; }
+      .topbar, .mobile-pane-switch, .resizer, .quiz-top-card, .btn-check-one, .quiz-submit-bar, .search-box, .toc-chips { display: none !important; }
+      .split-container { display: block; height: auto; overflow: visible; }
+      .pane-left, .pane-right { width: 100% !important; height: auto; overflow: visible; display: block !important; padding: 0; border: none; }
+      .feedback-box { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TIK KELAS V</div>
+      <div class="brand-title">
+        <h1>Materi & Kuis Interaktif TIK — Kelas V</h1>
+        <p>Split-Screen: Bacaan Materi (Kiri) &bull; Latihan Kuis 20 Soal (Kanan)</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-ghost" onclick="toggleFocusMateri()" title="Sembunyikan/tampilkan panel materi">⇄ Fokus Kuis</button>
+      <button class="btn-ghost" onclick="resetCurrentQuiz()" title="Ulangi kuis dari awal">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- Mobile Switcher -->
+  <div class="mobile-pane-switch">
+    <button class="mobile-pane-btn active" id="mobBtnMateri" onclick="setMobilePane('materi')">📖 Baca Materi</button>
+    <button class="mobile-pane-btn" id="mobBtnQuiz" onclick="setMobilePane('quiz')">✍️ Kerjakan Kuis</button>
+  </div>
+
+  <!-- Split-Screen Workspace -->
+  <main class="split-container" id="splitContainer">
+    <!-- LEFT PANE: MATERI -->
+    <section class="pane pane-left mobile-active" id="paneLeft" aria-label="Ringkasan Materi Pembelajaran">
+      <div class="materi-header-bar">
+        <span class="pane-label">📖 Ringkasan Materi</span>
+        <div class="search-box">
+          <input type="text" id="materiSearch" placeholder="Cari kata kunci materi..." oninput="renderMateri()" />
+        </div>
+      </div>
+      <div id="materiContent"></div>
+    </section>
+
+    <!-- DRAGGABLE DIVIDER -->
+    <div class="resizer" id="resizer" title="Geser untuk mengatur lebar panel"></div>
+
+    <!-- RIGHT PANE: INTERACTIVE QUIZ -->
+    <section class="pane pane-right" id="paneRight" aria-label="Latihan Soal Interaktif">
+      <div class="quiz-top-card">
+        <div class="quiz-stats-row">
+          <div class="quiz-mode-pills">
+            <button class="mode-pill active" id="modeAllBtn" onclick="setViewMode('all')">Semua Soal (20)</button>
+            <button class="mode-pill" id="modeSingleBtn" onclick="setViewMode('single')">Satu per Satu</button>
+          </div>
+          <div class="score-pill" id="scorePill">Terjawab: 0/20 &bull; Skor: —</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="q-nav-grid" id="qNavGrid"></div>
+      </div>
+
+      <!-- Result Banner -->
+      <div class="result-banner" id="resultBanner">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:1.05rem; color:var(--accent);" id="resultHeadline">Hasil Evaluasi Kuis</strong>
+            <p style="font-size:0.84rem; color:var(--text-muted);" id="resultSub">Pembahasan lengkap telah dibuka di setiap nomor soal.</p>
+          </div>
+          <button class="btn-ghost" onclick="resetCurrentQuiz()">↻ Coba Lagi</button>
+        </div>
+        <div class="result-grid">
+          <div class="stat-box"><div class="num" id="resScore">0</div><div class="lbl">Nilai Akhir (Maks 100)</div></div>
+          <div class="stat-box"><div class="num" id="resCorrect">0/20</div><div class="lbl">Jawaban Benar</div></div>
+          <div class="stat-box"><div class="num" id="resPg">0/7</div><div class="lbl">Pilihan Ganda</div></div>
+          <div class="stat-box"><div class="num" id="resPgk">0/10</div><div class="lbl">PG Kompleks</div></div>
+          <div class="stat-box"><div class="num" id="resIsian">0/3</div><div class="lbl">Isian (1 Kata)</div></div>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="quizQuestions"></div>
+
+      <!-- Bottom Submit Bar -->
+      <div class="quiz-submit-bar" id="quizSubmitBar">
+        <div style="font-size:0.85rem; color:var(--text-muted);">
+          Selesai mengerjakan? Klik tombol di samping untuk menghitung nilai dan membuka semua pembahasan.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="resetCurrentQuiz()">↻ Reset Jawaban</button>
+          <button class="btn-primary" onclick="gradeAllQuestions()">✔ Periksa Semua & Hitung Nilai</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GRADE_DATA = {"grade": "Kelas V", "short": "Kelas 5", "accent": "#0f4c5c", "accentLight": "#ccfbf1", "accentSoft": "#f0fdfa", "accentBorder": "#5eead4", "materi": {"sub": "RINGKASAN MATERI PEMBELAJARAN TIK • KELAS V", "title": "BILANGAN BINER, KODE ASCII, ALUR INTERNET, KOMUNIKASI TIK & KEAMANAN DIGITAL", "meta": "SDIT Hidayatut Taufiq • Materi Bacaan Berbentuk Paragraf Lengkap", "sections": [{"heading": "1. Sistem Bilangan Biner dan Cara Konversinya", "blocks": [{"type": "para", "runs": [{"t": "Dalam kehidupan sehari-hari, manusia terbiasa menghitung memakai sistem bilangan desimal (basis 10) yang terdiri atas angka 0 hingga 9. Berbeda dengan manusia, komputer menggunakan ", "b": false, "i": false}, {"t": "bilangan biner", "b": true, "i": false}, {"t": ", yaitu sistem bilangan berbasis 2 yang hanya memakai dua angka, yakni ", "b": false, "i": false}, {"t": "0 dan 1", "b": true, "i": false}, {"t": ". Setiap satu digit angka dalam bilangan biner disebut ", "b": false, "i": false}, {"t": "bit", "b": true, "i": false}, {"t": ". Komputer menggunakan bilangan biner karena komponen elektroniknya bekerja berdasarkan dua keadaan sinyal listrik, yaitu kondisi ", "b": false, "i": false}, {"t": "mati (0)", "b": true, "i": false}, {"t": " dan kondisi ", "b": false, "i": false}, {"t": "hidup (1)", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "sub", "text": "A. Mengubah Desimal ke Biner dan Biner ke Desimal"}, {"type": "para", "runs": [{"t": "Untuk mengubah bilangan desimal menjadi bilangan biner, langkah yang tepat adalah ", "b": false, "i": false}, {"t": "membagi bilangan desimal dengan angka 2 secara berulang", "b": true, "i": false}, {"t": " hingga hasil baginya mencapai 0, kemudian ", "b": false, "i": false}, {"t": "menuliskan sisa pembagian dari bawah ke atas", "b": true, "i": false}, {"t": ". Contohnya, bilangan desimal ", "b": false, "i": false}, {"t": "12", "b": true, "i": false}, {"t": " dibagi 2 menghasilkan 6 sisa 0, 6 dibagi 2 menghasilkan 3 sisa 0, 3 dibagi 2 menghasilkan 1 sisa 1, dan 1 dibagi 2 menghasilkan 0 sisa 1. Jika dibaca dari bawah ke atas, hasilnya adalah ", "b": false, "i": false}, {"t": "1100", "b": true, "i": false}, {"t": ". Dengan cara yang sama, bilangan desimal ", "b": false, "i": false}, {"t": "9", "b": true, "i": false}, {"t": " menghasilkan sisa 1, 0, 0, dan 1 sehingga bentuk binernya dari bawah ke atas adalah ", "b": false, "i": false}, {"t": "1001", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Sebaliknya, untuk mengubah bilangan biner menjadi desimal, kalikan setiap digit bit dengan nilai tempatnya yang dimulai ", "b": false, "i": false}, {"t": "dari kanan ke kiri (1, 2, 4, 8, 16, ...)", "b": true, "i": false}, {"t": ", lalu jumlahkan seluruh hasilnya. Misalnya, bilangan biner ", "b": false, "i": false}, {"t": "101", "b": true, "i": false}, {"t": " dihitung sebagai (1 × 1) + (0 × 2) + (1 × 4) = 1 + 0 + 4 = ", "b": false, "i": false}, {"t": "5", "b": true, "i": false}, {"t": ". Perlu diingat bahwa ", "b": false, "i": false}, {"t": "angka 0 di posisi paling kiri tidak mengubah nilai bilangan biner", "b": true, "i": false}, {"t": ", sehingga biner ", "b": false, "i": false}, {"t": "0110", "b": true, "i": false}, {"t": " dan ", "b": false, "i": false}, {"t": "110", "b": true, "i": false}, {"t": " sama-sama bernilai desimal ", "b": false, "i": false}, {"t": "6", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}]}, {"heading": "2. Kode ASCII untuk Penyimpanan Karakter", "blocks": [{"type": "para", "runs": [{"t": "Agar komputer dapat menyimpan dan menampilkan huruf, angka, serta tanda baca secara seragam, digunakan standar pengkodean bernama ", "b": false, "i": false}, {"t": "ASCII (American Standard Code for Information Interchange)", "b": true, "i": false}, {"t": ". Pada standar kode ASCII, ", "b": false, "i": false}, {"t": "setiap satu karakter disimpan sebagai kode biner sepanjang 8 bit", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Setiap huruf memiliki nomor kode desimal yang berurutan. Huruf kapital ", "b": false, "i": false}, {"t": "A", "b": true, "i": false}, {"t": " bernilai 65 dengan kode biner ", "b": false, "i": false}, {"t": "01000001", "b": true, "i": false}, {"t": ", sedangkan huruf kapital ", "b": false, "i": false}, {"t": "B", "b": true, "i": false}, {"t": " bernilai 66 dengan kode biner ", "b": false, "i": false}, {"t": "01000010", "b": true, "i": false}, {"t": ". Mengikuti urutan tersebut, huruf kapital ", "b": false, "i": false}, {"t": "C", "b": true, "i": false}, {"t": " bernilai 67 sehingga disimpan dalam bentuk biner 8 bit ", "b": false, "i": false}, {"t": "01000011", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}]}, {"heading": "3. Alur Kerja Internet dan Pemecahan Masalah Koneksi", "blocks": [{"type": "para", "runs": [{"t": "Ketika kita membuka sebuah situs web, data melintas dalam urutan teratur: ", "b": false, "i": false}, {"t": "web user → ISP → internet → web server", "b": true, "i": false}, {"t": ". ", "b": false, "i": false}, {"t": "Web user", "b": true, "i": false}, {"t": " adalah pengguna perangkat (HP atau laptop) yang pertama kali mengirim permintaan data. ", "b": false, "i": false}, {"t": "ISP (Internet Service Provider)", "b": true, "i": false}, {"t": " berperan menghubungkan perangkat pengguna ke jaringan internet; tanpa layanan ISP, permintaan data tidak akan dapat mencapai tujuan. Di dalam internet, ", "b": false, "i": false}, {"t": "DNS (Domain Name System)", "b": true, "i": false}, {"t": " menerjemahkan nama situs web menjadi alamat tujuan, sementara ", "b": false, "i": false}, {"t": "router", "b": true, "i": false}, {"t": " mengarahkan jalur pengiriman data lewat kabel dan sinyal dengan sangat cepat menuju ", "b": false, "i": false}, {"t": "web server", "b": true, "i": false}, {"t": " (peladen web) yang menyimpan seluruh halaman web.", "b": false, "i": false}]}, {"type": "callout", "runs": [{"t": "Analisis Gangguan Belajar Daring: ", "b": true, "i": false}, {"t": "Jika video penjelasan guru saat kelas daring sering tersendat, jangan langsung menyimpulkan HP atau laptop rusak. Penyebab lain yang paling sering terjadi adalah sinyal atau koneksi internet yang lemah, jaringan Wi-Fi yang sedang padat dipakai banyak pengguna, atau gangguan pada server aplikasi belajar.", "b": false, "i": false}]}]}, {"heading": "4. Alat Komunikasi Berbasis TIK dan Layanan Digital", "blocks": [{"type": "para", "runs": [{"t": "Beragam perangkat dan layanan komunikasi berbasis TIK memudahkan kita bertukar informasi jarak jauh, seperti ", "b": false, "i": false}, {"t": "telepon pintar (HP)", "b": true, "i": false}, {"t": ", ", "b": false, "i": false}, {"t": "laptop", "b": true, "i": false}, {"t": ", serta layanan ", "b": false, "i": false}, {"t": "konferensi video (video call)", "b": true, "i": false}, {"t": ". Jika ingin berbicara langsung sambil melihat wajah kerabat yang tinggal di kota lain, panggilan video melalui HP atau laptop adalah pilihan paling tepat karena menampilkan suara dan gambar secara langsung dalam hitungan detik. Sebaliknya, surat pos kurang tepat karena hanya mengirim tulisan di kertas dan memerlukan waktu pengiriman yang lama.", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Selain panggilan video, layanan ", "b": false, "i": false}, {"t": "surat elektronik (email)", "b": true, "i": false}, {"t": " dimanfaatkan untuk mengirim pesan resmi dan melampirkan berkas (file) seperti tugas sekolah kepada guru. Di samping itu, aplikasi ", "b": false, "i": false}, {"t": "media sosial", "b": true, "i": false}, {"t": " berperan sebagai tempat berbagi dan mencari informasi secara luas yang harus dimanfaatkan dengan bijak.", "b": false, "i": false}]}]}, {"heading": "5. Keamanan Data Pribadi, Kata Sandi Kuat, dan Etika TIK", "blocks": [{"type": "para", "runs": [{"t": "Setiap pengguna internet wajib melindungi ", "b": false, "i": false}, {"t": "data pribadi", "b": true, "i": false}, {"t": ", seperti ", "b": false, "i": false}, {"t": "nama lengkap, alamat rumah, dan nomor HP", "b": true, "i": false}, {"t": ". Data tersebut tidak boleh dibagikan kepada orang asing, termasuk pemain tidak dikenal di dalam gim daring, karena kebocoran data pribadi dapat memicu ", "b": false, "i": false}, {"t": "penipuan", "b": true, "i": false}, {"t": " maupun ", "b": false, "i": false}, {"t": "perundungan (cyberbullying)", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Untuk mengamankan akun digital, gunakan ", "b": false, "i": false}, {"t": "kata sandi (password) yang kuat", "b": true, "i": false}, {"t": ", yaitu gabungan ", "b": false, "i": false}, {"t": "huruf besar, huruf kecil, angka, dan simbol", "b": true, "i": false}, {"t": " sehingga sulit ditebak. Hindari memakai tanggal lahir sebagai sandi dan jangan membagikan sandi kepada teman atau sahabat; simpan secara rahasia dan hanya boleh diketahui orang tua. Jika ragu saat mengetik sandi di kolom Password, cara paling aman memeriksanya adalah ", "b": false, "i": false}, {"t": "mengeklik ikon mata ketika tidak ada orang lain di sekitar layar", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "para", "runs": [{"t": "Waspadai pula pesan dari nomor asing yang menawarkan ", "b": false, "i": false}, {"t": "hadiah gratis disertai tautan mencurigakan", "b": true, "i": false}, {"t": " yang mendesak agar segera diklik. Pesan seperti itu merupakan ciri penipuan (phishing) yang tidak layak dipercaya; jangan pernah mengeklik tautannya dan segera lapor kepada orang tua atau guru. Biasakan pula menerapkan etika TIK dengan ", "b": false, "i": false}, {"t": "meminta izin orang tua sebelum memakai gawai", "b": true, "i": false}, {"t": ", ", "b": false, "i": false}, {"t": "menjaga lisan di media sosial", "b": true, "i": false}, {"t": ", dan ", "b": false, "i": false}, {"t": "tidak menyebarkan berita bohong (hoaks)", "b": true, "i": false}, {"t": ".", "b": false, "i": false}]}, {"type": "callout", "runs": [{"t": "Ringkasan Inti: ", "b": true, "i": false}, {"t": "Pahami cara kerja bilangan biner (0 dan 1) beserta konversinya, kode ASCII 8 bit, alur internet (web user → ISP → internet [DNS & router] → web server), pemanfaatan video call dan email, serta kebiasaan melindungi data pribadi, membuat kata sandi kuat, dan menghindari tautan penipuan.", "b": false, "i": false}]}]}]}, "soal": [{"id": "Q01", "tipe": "PG", "pertanyaan": "Dalam alur kerja jaringan internet, perangkat pengguna terhubung melalui layanan ISP. Kepanjangan yang tepat dari singkatan ISP adalah...", "opsi": {"A": "Internet Server Protocol Global", "B": "Internet Service Provider", "C": "Internal System Provider Utama", "D": "International Site Proxy Pusat"}, "kunci": "B", "pembahasan": "ISP merupakan singkatan dari Internet Service Provider, yaitu perusahaan penyedia layanan yang menghubungkan perangkat pengguna ke jaringan internet.", "poin": 5, "bloom": "C1"}, {"id": "Q02", "tipe": "PGK", "pertanyaan": "Perangkat atau layanan manakah di bawah ini yang termasuk alat komunikasi berbasis TIK? (Pilih semua jawaban yang benar)", "opsi": {"A": "Telepon pintar untuk berkirim pesan cepat", "B": "Komputer jinjing yang terhubung internet", "C": "Mesin tik manual untuk mengetik di kertas", "D": "Jam dinding analog di ruang belajar siswa"}, "kunci": "A,B", "pembahasan": "Telepon pintar (HP) dan komputer jinjing (laptop) adalah alat komunikasi berbasis TIK, sedangkan mesin tik manual dan jam dinding analog bukan perangkat TIK.", "poin": 5, "bloom": "C1"}, {"id": "Q03", "tipe": "ISIAN", "pertanyaan": "Sistem bilangan berbasis 2 yang dipakai komputer dan hanya terdiri atas angka 0 serta 1 disebut bilangan...", "opsi": {}, "kunci": "Biner", "pembahasan": "Bilangan biner adalah sistem bilangan berbasis 2 yang hanya menggunakan dua angka, yaitu 0 dan 1, di mana setiap digitnya disebut bit.", "poin": 5, "bloom": "C1"}, {"id": "Q04", "tipe": "PG", "pertanyaan": "Saat pengguna mengetik nama situs web di peramban, sistem di internet yang bertugas menerjemahkan nama situs menjadi alamat tujuan adalah...", "opsi": {"A": "DNS sebagai penerjemah nama situs", "B": "ISP sebagai penerjemah nama situs web", "C": "ASCII sebagai pengubah alamat situs web", "D": "Router sebagai penyimpan nama situs web"}, "kunci": "A", "pembahasan": "DNS (Domain Name System) berfungsi mengubah nama situs web yang mudah dibaca manusia menjadi alamat tujuan (alamat IP) di internet.", "poin": 5, "bloom": "C2"}, {"id": "Q05", "tipe": "PGK", "pertanyaan": "Bilangan biner 101 akan diubah menjadi bilangan desimal. Pernyataan manakah yang BENAR mengenai proses dan hasilnya? (Pilih semua jawaban yang benar)", "opsi": {"A": "Nilai tempat tiap bit dari kanan ke kiri berturut-turut adalah 1, 2, dan 4", "B": "Perhitungan nilainya mengikuti rumus (1 × 1) + (0 × 2) + (1 × 4) = 5", "C": "Hasil akhir konversi bilangan biner 101 ke bentuk desimal adalah angka 5", "D": "Hasil akhir konversi bilangan biner 101 ke bentuk desimal adalah angka 6"}, "kunci": "A,B,C", "pembahasan": "Dari kanan ke kiri, nilai tempat bit adalah 1, 2, dan 4. Maka biner 101 = (1 × 1) + (0 × 2) + (1 × 4) = 1 + 0 + 4 = 5.", "poin": 5, "bloom": "C2"}, {"id": "Q06", "tipe": "PGK", "pertanyaan": "Pernyataan manakah yang BENAR mengenai perlindungan data pribadi saat beraktivitas di dunia digital? (Pilih semua jawaban yang benar)", "opsi": {"A": "Nama lengkap, alamat rumah, dan nomor HP termasuk data pribadi yang wajib dijaga", "B": "Kebocoran data pribadi dapat membuat pemiliknya berisiko menjadi korban penipuan", "C": "Data pribadi yang tersebar luas juga dapat memicu terjadinya tindakan perundungan", "D": "Informasi pribadi tidak boleh dibagikan kepada orang asing di internet maupun gim"}, "kunci": "A,B,C,D", "pembahasan": "Keempat pernyataan tersebut benar. Nama lengkap, alamat rumah, dan nomor HP harus dirahasiakan agar terhindar dari penipuan, perundungan, dan penyalahgunaan data oleh orang asing.", "poin": 5, "bloom": "C2"}, {"id": "Q07", "tipe": "ISIAN", "pertanyaan": "Layanan surat elektronik yang digunakan siswa untuk mengirim berkas tugas sekolah kepada guru melalui internet disebut...", "opsi": {}, "kunci": "Email", "pembahasan": "Email (electronic mail atau surat elektronik) adalah layanan TIK yang digunakan untuk mengirim pesan dan melampirkan berkas (file) tugas secara digital.", "poin": 5, "bloom": "C2"}, {"id": "Q08", "tipe": "PG", "pertanyaan": "Dengan menggunakan metode pembagian 2 secara berulang lalu membaca sisa dari bawah ke atas, bilangan desimal 12 jika diubah ke biner menjadi...", "opsi": {"A": "1010", "B": "1001", "C": "1100", "D": "0011"}, "kunci": "C", "pembahasan": "12 : 2 = 6 sisa 0; 6 : 2 = 3 sisa 0; 3 : 2 = 1 sisa 1; 1 : 2 = 0 sisa 1. Membaca sisa dari bawah ke atas menghasilkan bilangan biner 1100.", "poin": 5, "bloom": "C3"}, {"id": "Q09", "tipe": "PGK", "pertanyaan": "Perhatikan alur kerja internet: web user → ISP → internet → web server. Pernyataan manakah yang BENAR tentang peran tiap bagiannya? (Pilih semua jawaban yang benar)", "opsi": {"A": "Web user adalah pihak pertama yang mengirim permintaan halaman atau data web", "B": "ISP adalah komputer pusat yang menyimpan seluruh isi halaman situs internet", "C": "Web server bertugas menyimpan data halaman web yang diminta oleh pengguna", "D": "Web server adalah perangkat pertama yang memulai permintaan data pengguna"}, "kunci": "A,C", "pembahasan": "Permintaan data selalu dimulai dari web user, dihubungkan ke internet oleh ISP, lalu dilayani oleh web server sebagai penyimpan data web.", "poin": 5, "bloom": "C3"}, {"id": "Q10", "tipe": "PGK", "pertanyaan": "Tindakan manakah yang mencerminkan perilaku bijak dan beretika saat menggunakan perangkat TIK sehari-hari? (Pilih semua jawaban yang benar)", "opsi": {"A": "Meminta izin orang tua sebelum memakai gawai di rumah", "B": "Menjaga ucapan agar tetap santun saat menulis komentar", "C": "Menolak menyebarkan berita yang belum jelas kebenarannya", "D": "Meneruskan tautan hadiah gratis ke seluruh grup teman"}, "kunci": "A,B,C", "pembahasan": "Meminta izin orang tua, menjaga lisan di media sosial, serta tidak menyebarkan hoaks adalah etika TIK yang baik, sedangkan menyebarkan tautan hadiah tak dikenal berbahaya.", "poin": 5, "bloom": "C3"}, {"id": "Q11", "tipe": "ISIAN", "pertanyaan": "Kata sandi yang tersusun dari perpaduan huruf kapital, huruf kecil, angka, serta simbol sehingga sulit ditebak tergolong kata sandi yang...", "opsi": {}, "kunci": "Kuat", "pembahasan": "Kata sandi yang kuat memadukan huruf besar, huruf kecil, angka, dan simbol sehingga sulit ditebak oleh pihak lain.", "poin": 5, "bloom": "C3"}, {"id": "Q12", "tipe": "PG", "pertanyaan": "Dalam standar kode ASCII 8 bit, huruf A bernilai 65 (01000001) dan huruf B bernilai 66 (01000010). Huruf C berada tepat satu angka setelah B, yaitu 67. Kode biner untuk huruf C adalah...", "opsi": {"A": "01000010", "B": "01000100", "C": "01000101", "D": "01000011"}, "kunci": "D", "pembahasan": "Kode ASCII huruf C adalah 67. Karena 67 = 64 + 2 + 1, bentuk biner 8 bit-nya adalah 01000011 (bertambah 1 dari biner huruf B yaitu 01000010).", "poin": 5, "bloom": "C4"}, {"id": "Q13", "tipe": "PG", "pertanyaan": "Perhatikan dua penulisan bilangan biner berikut: 0110 dan 110. Hasil analisis yang paling tepat mengenai nilai kedua bilangan tersebut adalah...", "opsi": {"A": "Keduanya bernilai 6 sebab angka 0 paling kiri tidak mengubah nilai", "B": "Keduanya berbeda nilai sebab jumlah digit bit penyusunnya tidak sama", "C": "Bilangan 0110 bernilai 12 sebab memiliki tambahan satu angka di depan", "D": "Bilangan 110 bernilai 3 sebab hanya tersusun atas tiga buah digit bit"}, "kunci": "A", "pembahasan": "Baik 0110 maupun 110 sama-sama bernilai desimal 6, yaitu (0×1) + (1×2) + (1×4) = 6. Angka 0 pada posisi paling kiri tidak menambah nilai bilangan.", "poin": 5, "bloom": "C4"}, {"id": "Q14", "tipe": "PGK", "pertanyaan": "Raka mengubah bilangan desimal 9 menjadi biner 1010. Pernyataan analisis manakah yang tepat mengenai hasil serta langkah konversi bagi 2 yang benar? (Pilih semua jawaban yang benar)", "opsi": {"A": "Jawaban Raka kurang tepat karena biner 1010 sebenarnya bernilai desimal 10", "B": "Pembagian 2 berulang dari 9 menghasilkan urutan sisa 1, 0, 0, dan 1 ke bawah", "C": "Hasil biner yang benar untuk bilangan desimal 9 adalah 1001 dari bawah ke atas", "D": "Jawaban Raka sudah tepat karena sisa pembagian dibaca berurutan dari atas ke bawah"}, "kunci": "A,B,C", "pembahasan": "9 : 2 = 4 sisa 1; 4 : 2 = 2 sisa 0; 2 : 2 = 1 sisa 0; 1 : 2 = 0 sisa 1. Dibaca dari bawah ke atas hasilnya 1001, bukan 1010 (yang bernilai 10).", "poin": 5, "bloom": "C4"}, {"id": "Q15", "tipe": "PGK", "pertanyaan": "Saat mengikuti kelas daring, video penjelasan guru di laptop Sinta sering tersendat. Sinta langsung menyimpulkan laptopnya pasti rusak. Analisis manakah yang tepat menanggapi pendapat Sinta? (Pilih semua jawaban yang benar)", "opsi": {"A": "Pendapat Sinta tepat karena video tersendat hanya terjadi jika layar laptop rusak", "B": "Pendapat Sinta kurang tepat sebab gangguan bisa berasal dari sinyal internet lemah", "C": "Video tersendat pasti disebabkan baterai laptop yang sudah habis setengah daya", "D": "Penyebab lain bisa berupa jaringan Wi-Fi sedang padat atau gangguan server aplikasi"}, "kunci": "B,D", "pembahasan": "Video daring yang tersendat belum tentu karena perangkat rusak. Penyebab umum lainnya adalah koneksi/sinyal internet yang lambat, jaringan terlalu padat, atau gangguan pada server.", "poin": 5, "bloom": "C4"}, {"id": "Q16", "tipe": "PGK", "pertanyaan": "Farhan ingin berbicara langsung sambil melihat wajah paman dan bibinya yang tinggal di kota lain. Analisis manakah yang tepat mengenai pilihan alat komunikasinya? (Pilih semua jawaban yang benar)", "opsi": {"A": "Konferensi video melalui HP atau laptop paling tepat karena menampilkan suara dan wajah", "B": "Komunikasi lewat panggilan video berlangsung secara langsung dalam hitungan detik saja", "C": "Surat pos paling cocok dipakai karena dapat menampilkan wajah serta suara secara langsung", "D": "Surat pos kurang tepat karena hanya mengirim tulisan dan membutuhkan waktu pengiriman lama"}, "kunci": "A,B,D", "pembahasan": "Panggilan video (video call) lewat HP atau laptop memungkinkan komunikasi tatap muka secara langsung, sedangkan surat pos hanya berupa teks/kertas dan memerlukan waktu kirim yang lama.", "poin": 5, "bloom": "C4"}, {"id": "Q17", "tipe": "PG", "pertanyaan": "Setelah mengetik sandi pada kolom Password, Nadia ragu apakah ketikannya sudah benar. Keputusan yang paling aman dilakukan Nadia adalah...", "opsi": {"A": "Meminta teman sebangkunya melihat layar agar ikut memeriksa ketikan sandi itu", "B": "Mengeklik ikon mata di kolom sandi saat tidak ada orang lain di sekitarnya", "C": "Menyalin sandi lalu mengirimkannya lewat pesan chat untuk dicek oleh temannya", "D": "Menuliskan sandi sementara di kolom catatan publik agar mudah dibaca kembali"}, "kunci": "B", "pembahasan": "Cara teraman memeriksa ketikan kata sandi adalah mengeklik ikon mata (show password) saat kondisi sekitar aman dan tidak ada orang lain yang mengintip layar.", "poin": 5, "bloom": "C5"}, {"id": "Q18", "tipe": "PG", "pertanyaan": "Dimas berpendapat, \"Sebaiknya komputer memakai sistem bilangan desimal saja agar sama dengan hitungan manusia.\" Penilaian yang paling tepat terhadap pendapat Dimas adalah...", "opsi": {"A": "Sudah tepat karena komputer dapat berpikir persis seperti cara kerja otak manusia", "B": "Sudah tepat karena sistem bilangan desimal juga hanya terdiri atas dua buah angka", "C": "Kurang tepat karena komputer bekerja memakai dua keadaan sinyal listrik 0 dan 1", "D": "Kurang tepat karena komputer tidak mampu memproses angka apa pun selain huruf"}, "kunci": "C", "pembahasan": "Pendapat Dimas kurang tepat. Komputer menggunakan bilangan biner karena komponen elektroniknya bekerja berdasarkan dua kondisi sinyal listrik, yaitu mati (0) dan hidup (1).", "poin": 5, "bloom": "C5"}, {"id": "Q19", "tipe": "PGK", "pertanyaan": "Kamu menerima pesan dari nomor tidak dikenal berisi pemberitahuan menang hadiah gratis disertai tautan yang harus segera diklik. Penilaian dan tindakan manakah yang tepat? (Pilih semua jawaban yang benar)", "opsi": {"A": "Pesan tersebut tidak layak dipercaya karena dikirim nomor asing dan menjanjikan hadiah", "B": "Adanya tautan mencurigakan disertai desakan segera mengeklik merupakan ciri penipuan", "C": "Tindakan terbaik adalah segera mengeklik tautan sebelum batas waktu hadiahnya berakhir", "D": "Sebaiknya abaikan tautan tersebut lalu segera melapor kepada orang tua atau guru"}, "kunci": "A,B,D", "pembahasan": "Pesan hadiah gratis dari nomor tak dikenal dengan tautan mendesak adalah ciri kuat penipuan (phishing). Jangan klik tautan tersebut dan segera tanyakan kepada orang tua atau guru.", "poin": 5, "bloom": "C5"}, {"id": "Q20", "tipe": "PGK", "pertanyaan": "Bayu memakai tanggal lahirnya sebagai kata sandi akun gim, lalu memberitahukannya kepada sahabatnya. Evaluasi dan saran manakah yang tepat untuk tindakan Bayu? (Pilih semua jawaban yang benar)", "opsi": {"A": "Tindakan Bayu tidak aman karena tanggal lahir merupakan data pribadi yang mudah ditebak", "B": "Membagikan kata sandi kepada sahabat tetap berisiko membuat akun mudah disalahgunakan", "C": "Sebaiknya ganti sandi memakai gabungan huruf besar, huruf kecil, angka, serta simbol unik", "D": "Simpan kata sandi secara rahasia dan jangan dibagikan kepada siapa pun selain orang tua"}, "kunci": "A,B,C,D", "pembahasan": "Keempat pernyataan tersebut tepat. Kata sandi tidak boleh memakai tanggal lahir dan tidak boleh dibagikan ke teman; buatlah sandi kuat kombinasi huruf besar, huruf kecil, angka, dan simbol.", "poin": 5, "bloom": "C5"}]};
+
+    let viewMode = 'all';
+    let singleIndex = 0;
+    let materiHidden = false;
+
+    let state = { answers: {}, checked: {}, submittedAll: false };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escQ})`, 'gi');
+      return safe.replace(regex, '<mark class="hl">$1</mark>');
+    }
+
+    function renderRuns(runs, query) {
+      return runs.map(r => {
+        let content = highlightText(r.t, query);
+        if (r.b) content = `<strong>${content}</strong>`;
+        if (r.i) content = `<em>${content}</em>`;
+        return content;
+      }).join('');
+    }
+
+    function renderMateri() {
+      const mat = GRADE_DATA.materi;
+      const query = document.getElementById('materiSearch').value.trim();
+
+      let tocHtml = '<div class="toc-chips">';
+      mat.sections.forEach((sec, idx) => {
+        tocHtml += `<button class="toc-chip" onclick="scrollToSection('sec_${idx}')">${escapeHtml(sec.heading)}</button>`;
+      });
+      tocHtml += '</div>';
+
+      let html = `
+        <div class="materi-banner">
+          <div class="sub">${escapeHtml(mat.sub)}</div>
+          <h2>${escapeHtml(mat.title)}</h2>
+          <div class="meta">${escapeHtml(mat.meta)}</div>
+        </div>
+        ${tocHtml}
+      `;
+
+      mat.sections.forEach((sec, idx) => {
+        html += `<div class="materi-section" id="sec_${idx}">`;
+        html += `<h3>${highlightText(sec.heading, query)}</h3>`;
+        sec.blocks.forEach(blk => {
+          if (blk.type === 'sub') {
+            html += `<div class="materi-sub">${highlightText(blk.text, query)}</div>`;
+          } else if (blk.type === 'callout') {
+            html += `<div class="materi-callout">${renderRuns(blk.runs, query)}</div>`;
+          } else {
+            html += `<p class="materi-para">${renderRuns(blk.runs, query)}</p>`;
+          }
+        });
+        html += `</div>`;
+      });
+
+      document.getElementById('materiContent').innerHTML = html;
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function isAnswered(q, ans) {
+      if (q.tipe === 'PG') return typeof ans === 'string' && ans.length > 0;
+      if (q.tipe === 'PGK') return Array.isArray(ans) && ans.length > 0;
+      if (q.tipe === 'ISIAN') return typeof ans === 'string' && ans.trim().length > 0;
+      return false;
+    }
+
+    function evaluateQuestion(q, ans) {
+      if (q.tipe === 'PG') {
+        return ans === q.kunci;
+      }
+      if (q.tipe === 'PGK') {
+        if (!Array.isArray(ans)) return false;
+        const expected = q.kunci.split(',').map(s => s.trim()).sort().join(',');
+        const actual = [...ans].map(s => s.trim()).sort().join(',');
+        return expected === actual;
+      }
+      if (q.tipe === 'ISIAN') {
+        if (typeof ans !== 'string') return false;
+        const cleanUser = ans.trim().toLowerCase().replace(/\s+/g, ' ');
+        const cleanKey = q.kunci.trim().toLowerCase().replace(/\s+/g, ' ');
+        return cleanUser === cleanKey;
+      }
+      return false;
+    }
+
+    function getTypeLabel(tipe) {
+      if (tipe === 'PG') return 'Pilihan Ganda';
+      if (tipe === 'PGK') return 'PG Kompleks (Pilih >1)';
+      if (tipe === 'ISIAN') return 'Isian Singkat (1 Kata)';
+      return tipe;
+    }
+
+    function renderQuiz() {
+      const questions = GRADE_DATA.soal;
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let totalScore = 0;
+      let pgOk = 0, pgkOk = 0, isianOk = 0;
+
+      let navHtml = '';
+      questions.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const hasAns = isAnswered(q, ans);
+        if (hasAns) answeredCount++;
+
+        const isChecked = state.submittedAll || !!state.checked[q.id];
+        const ok = evaluateQuestion(q, ans);
+        if (isChecked && ok) {
+          correctCount++;
+          totalScore += q.poin;
+          if (q.tipe === 'PG') pgOk++;
+          if (q.tipe === 'PGK') pgkOk++;
+          if (q.tipe === 'ISIAN') isianOk++;
+        }
+
+        let cls = 'q-nav-dot';
+        if (viewMode === 'single' && idx === singleIndex) cls += ' current';
+        if (isChecked) {
+          cls += ok ? ' correct' : ' wrong';
+        } else if (hasAns) {
+          cls += ' answered';
+        }
+
+        navHtml += `<button class="${cls}" onclick="jumpToQuestion(${idx})" title="${q.id} (${q.tipe})">${idx + 1}</button>`;
+      });
+
+      document.getElementById('qNavGrid').innerHTML = navHtml;
+      document.getElementById('progressBar').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+      const anyChecked = state.submittedAll || Object.keys(state.checked).length > 0;
+      document.getElementById('scorePill').innerHTML = anyChecked
+        ? `Terjawab: ${answeredCount}/${questions.length} &bull; Skor: ${totalScore}/100`
+        : `Terjawab: ${answeredCount}/${questions.length} &bull; Skor: —`;
+
+      const resBanner = document.getElementById('resultBanner');
+      if (state.submittedAll) {
+        resBanner.classList.add('show');
+        document.getElementById('resScore').textContent = totalScore;
+        document.getElementById('resCorrect').textContent = `${correctCount}/20`;
+        document.getElementById('resPg').textContent = `${pgOk}/7`;
+        document.getElementById('resPgk').textContent = `${pgkOk}/10`;
+        document.getElementById('resIsian').textContent = `${isianOk}/3`;
+
+        let predikat = 'Terus Berlatih!';
+        if (totalScore >= 90) predikat = 'Luar Biasa! Mumtaz! 🌟';
+        else if (totalScore >= 75) predikat = 'Bagus Sekali! 👏';
+        else if (totalScore >= 60) predikat = 'Cukup Baik, Ayo Tingkatkan! 💪';
+        document.getElementById('resultHeadline').textContent = `Hasil Evaluasi ${GRADE_DATA.grade}: ${predikat}`;
+      } else {
+        resBanner.classList.remove('show');
+      }
+
+      const listToRender = viewMode === 'single' ? [questions[singleIndex]] : questions;
+      let cardsHtml = '';
+
+      listToRender.forEach(q => {
+        const realIdx = questions.findIndex(item => item.id === q.id);
+        const ans = state.answers[q.id];
+        const isChecked = state.submittedAll || !!state.checked[q.id];
+        const ok = evaluateQuestion(q, ans);
+
+        let cardCls = 'q-card';
+        if (isChecked) cardCls += ok ? ' state-correct' : ' state-wrong';
+
+        cardsHtml += `<article class="${cardCls}" id="card_${q.id}">`;
+        cardsHtml += `
+          <div class="q-meta">
+            <div class="q-badges">
+              <span class="badge badge-id">No. ${realIdx + 1} (${q.id})</span>
+              <span class="badge badge-type">${getTypeLabel(q.tipe)}</span>
+              <span class="badge badge-bloom">${q.bloom}</span>
+            </div>
+            <span class="badge badge-poin">${q.poin} Poin</span>
+          </div>
+          <div class="q-text">${escapeHtml(q.pertanyaan)}</div>
+        `;
+
+        if (q.tipe === 'PG' || q.tipe === 'PGK') {
+          const inputType = q.tipe === 'PG' ? 'radio' : 'checkbox';
+          const correctKeys = q.kunci.split(',').map(s => s.trim());
+          cardsHtml += `<div class="options-list">`;
+          Object.entries(q.opsi).forEach(([optKey, optText]) => {
+            const isSel = q.tipe === 'PG'
+              ? ans === optKey
+              : (Array.isArray(ans) && ans.includes(optKey));
+
+            let optCls = 'option-item';
+            if (isSel) optCls += ' selected';
+            if (isChecked) {
+              if (correctKeys.includes(optKey)) {
+                optCls += ' opt-correct';
+              } else if (isSel && !correctKeys.includes(optKey)) {
+                optCls += ' opt-wrong';
+              }
+            }
+
+            cardsHtml += `
+              <label class="${optCls}">
+                <input type="${inputType}" name="q_${q.id}" value="${optKey}" ${isSel ? 'checked' : ''}
+                  onchange="handleOptionChange('${q.id}', '${optKey}', '${q.tipe}')" />
+                <span class="option-key">${optKey}.</span>
+                <span>${escapeHtml(optText)}</span>
+              </label>
+            `;
+          });
+          cardsHtml += `</div>`;
+        } else if (q.tipe === 'ISIAN') {
+          const val = typeof ans === 'string' ? ans : '';
+          let inpCls = 'isian-input';
+          if (isChecked) inpCls += ok ? ' inp-correct' : ' inp-wrong';
+          cardsHtml += `
+            <div class="isian-wrap">
+              <input type="text" class="${inpCls}" placeholder="Ketik 1 kata jawaban..." value="${escapeHtml(val)}"
+                oninput="handleIsianInput('${q.id}', this.value)"
+                onkeydown="if(event.key==='Enter'){checkSingleQuestion('${q.id}');}" />
+              <span class="isian-hint">Petunjuk: Isi dengan tepat 1 kata (tidak peka huruf besar/kecil).</span>
+            </div>
+          `;
+        }
+
+        cardsHtml += `
+          <div class="q-footer-actions">
+            <button class="btn-check-one" onclick="checkSingleQuestion('${q.id}')">
+              ${isChecked ? '✔ Sudah Diperiksa' : 'Periksa Nomor Ini'}
+            </button>
+          </div>
+        `;
+
+        const fbCls = `feedback-box ${isChecked ? 'show' : ''} ${ok ? 'fb-ok' : 'fb-bad'}`;
+        cardsHtml += `
+          <div class="${fbCls}">
+            <span class="feedback-title">${ok ? '✅ Jawaban Benar!' : `❌ Kurang Tepat — Kunci Jawaban: ${escapeHtml(q.kunci)}`}</span>
+            <div><strong>Pembahasan:</strong> ${escapeHtml(q.pembahasan)}</div>
+          </div>
+        `;
+
+        if (viewMode === 'single') {
+          cardsHtml += `
+            <div class="single-nav">
+              <button class="btn-ghost" ${singleIndex === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="stepSingle(-1)">← Sebelumnya</button>
+              <span style="font-size:0.84rem; font-weight:700; color:var(--text-muted); align-self:center;">Soal ${singleIndex + 1} dari ${questions.length}</span>
+              <button class="btn-ghost" ${singleIndex === questions.length - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="stepSingle(1)">Berikutnya →</button>
+            </div>
+          `;
+        }
+
+        cardsHtml += `</article>`;
+      });
+
+      document.getElementById('quizQuestions').innerHTML = cardsHtml;
+    }
+
+    function handleOptionChange(qId, optKey, tipe) {
+      if (tipe === 'PG') {
+        state.answers[qId] = optKey;
+      } else {
+        const cur = Array.isArray(state.answers[qId]) ? [...state.answers[qId]] : [];
+        const idx = cur.indexOf(optKey);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(optKey);
+        state.answers[qId] = cur;
+      }
+      renderQuiz();
+    }
+
+    function handleIsianInput(qId, val) {
+      state.answers[qId] = val;
+      let answeredCount = 0;
+      GRADE_DATA.soal.forEach((q) => {
+        if (isAnswered(q, state.answers[q.id])) answeredCount++;
+      });
+      document.getElementById('progressBar').style.width = `${(answeredCount / GRADE_DATA.soal.length) * 100}%`;
+    }
+
+    function checkSingleQuestion(qId) {
+      state.checked[qId] = true;
+      renderQuiz();
+    }
+
+    function gradeAllQuestions() {
+      state.submittedAll = true;
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCurrentQuiz() {
+      state = { answers: {}, checked: {}, submittedAll: false };
+      singleIndex = 0;
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('modeAllBtn').classList.toggle('active', mode === 'all');
+      document.getElementById('modeSingleBtn').classList.toggle('active', mode === 'single');
+      renderQuiz();
+    }
+
+    function stepSingle(delta) {
+      const total = GRADE_DATA.soal.length;
+      singleIndex = Math.max(0, Math.min(total - 1, singleIndex + delta));
+      renderQuiz();
+      document.getElementById('paneRight').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToQuestion(idx) {
+      if (viewMode === 'single') {
+        singleIndex = idx;
+        renderQuiz();
+      } else {
+        const qId = GRADE_DATA.soal[idx].id;
+        const card = document.getElementById(`card_${qId}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setMobilePane(pane) {
+      const left = document.getElementById('paneLeft');
+      const right = document.getElementById('paneRight');
+      const btnM = document.getElementById('mobBtnMateri');
+      const btnQ = document.getElementById('mobBtnQuiz');
+      if (pane === 'materi') {
+        left.classList.add('mobile-active');
+        right.classList.remove('mobile-active');
+        btnM.classList.add('active');
+        btnQ.classList.remove('active');
+      } else {
+        right.classList.add('mobile-active');
+        left.classList.remove('mobile-active');
+        btnQ.classList.add('active');
+        btnM.classList.remove('active');
+      }
+    }
+
+    function toggleFocusMateri() {
+      materiHidden = !materiHidden;
+      const left = document.getElementById('paneLeft');
+      const resizer = document.getElementById('resizer');
+      if (materiHidden) {
+        left.style.display = 'none';
+        resizer.style.display = 'none';
+      } else {
+        left.style.display = '';
+        resizer.style.display = '';
+      }
+    }
+
+    // Draggable Split Resizer
+    (function initResizer() {
+      const resizer = document.getElementById('resizer');
+      const leftPane = document.getElementById('paneLeft');
+      const container = document.getElementById('splitContainer');
+      let isDragging = false;
+
+      resizer.addEventListener('mousedown', () => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const rect = container.getBoundingClientRect();
+        let newLeftWidth = e.clientX - rect.left;
+        const minW = 280;
+        const maxW = rect.width - 320;
+        if (newLeftWidth < minW) newLeftWidth = minW;
+        if (newLeftWidth > maxW) newLeftWidth = maxW;
+        leftPane.style.width = `${newLeftWidth}px`;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          resizer.classList.remove('dragging');
+          document.body.style.cursor = '';
+        }
+      });
+    })();
+
+    // Initialize
+    renderMateri();
+    renderQuiz();
+  </script>
+</body>
+</html>
