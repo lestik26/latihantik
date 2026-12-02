@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fashion Battle TIK — Arena Kuis Splitscreen</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    .stage-area {
+      position: relative;
+      height: 27vh;
+      min-height: 145px;
+      max-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .avatar-wrap {
+      height: 100%;
+      width: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .side-stats {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+    .streak-warn {
+      background: rgba(217, 4, 41, 0.85);
+      border: 1.5px solid #ffd166;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .quiz-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(14, 11, 36, 0.94);
+      border: 2.5px solid #ffd166;
+      border-radius: 14px;
+      padding: 8px 11px;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+    .q-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.28;
+      color: #ffffff;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-height: 0;
+      justify-content: center;
+      padding: 1px 2px;
+    }
+    .opt-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(34, 26, 76, 0.92);
+      border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.77rem;
+      line-height: 1.2;
+    }
+    .opt-item.checked {
+      background: rgba(0, 187, 249, 0.28);
+      border-color: #00f5d4;
+    }
+    .opt-badge {
+      min-width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      background: #ffd166;
+      color: #1a0b00;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+    .pgk-submit-wrap {
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .pgk-submit-btn {
+      padding: 6px 10px !important;
+      font-size: 0.78rem !important;
+      border-radius: 10px !important;
+    }
+    .isian-display {
+      background: #0b0820;
+      border: 2px solid #00f5d4;
+      border-radius: 10px;
+      padding: 5px 10px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #00f5d4;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+    .mini-kb {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mini-key {
+      background: #241b54;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 6px;
+      padding: 4px 2px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+    .mini-key.act {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #f72585, #7209b7);
+    }
+    .mini-key.send {
+      grid-column: span 3;
+      background: linear-gradient(180deg, #ffbe0b, #fb5607);
+      color: #1f0a00;
+    }
+    .feedback-box {
+      margin-top: 5px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      line-height: 1.25;
+      font-weight: 700;
+      display: none;
+      flex-shrink: 0;
+    }
+    .feedback-box.ok {
+      display: block;
+      background: rgba(56, 176, 0, 0.25);
+      border: 1.5px solid #80ed99;
+      color: #d8f3dc;
+    }
+    .feedback-box.err {
+      display: block;
+      background: rgba(217, 4, 41, 0.28);
+      border: 1.5px solid #ff4d6d;
+      color: #ffd6e0;
+    }
+    .popup-scroll {
+      flex: 1;
+      background: rgba(18, 14, 46, 0.95);
+      border: 2px solid #ffd166;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .popup-scroll h4 { color: #ffd166; margin: 10px 0 4px; }
+    .popup-scroll p { margin: 0 0 6px; text-align: justify; }
+    .finished-banner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body class="stage-bg">
+  <div class="splitscreen">
+    <!-- PEMAIN KIRI -->
+    <section id="p1Pane" class="pane pane-left">
+      <div class="top-hud">
+        <span id="p1Name" class="player-tag">P1</span>
+        <div class="progress-track"><div id="p1Prog" class="progress-fill"></div></div>
+        <span id="p1Count" class="badge-pill badge-green">0/20</span>
+        <span id="p1Score" class="badge-pill">0 Poin</span>
+      </div>
+
+      <div class="stage-area">
+        <div id="p1Avatar" class="avatar-wrap"></div>
+        <div class="side-stats">
+          <span id="p1AccBadge" class="badge-pill badge-blue">Asesoris: 8/8</span>
+          <span id="p1Streak" class="streak-warn" style="display:none;">Salah Beruntun: 0/3</span>
+        </div>
+      </div>
+
+      <div id="p1QuizCard" class="quiz-card"></div>
+
+      <div class="control-hint">
+        Pilih: <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+        &nbsp;|&nbsp; Jawab / Centang: <span class="keycap">SHIFT KIRI</span>
+      </div>
+
+      <!-- Popup Materi Wajib 1 Menit (3x Salah Berturut-turut) -->
+      <div id="p1Popup" class="modal-overlay" style="display:none;">
+        <div class="top-hud" style="border-color:#ff006e;">
+          <span class="player-tag" style="color:#ff4d6d;">3× SALAH BERUNTUN! BACA MATERI</span>
+          <span id="p1PopTimer" class="badge-pill" style="background:#d90429;">01:00</span>
+        </div>
+        <div id="p1PopBody" class="popup-scroll scroll-box"></div>
+        <div id="p1PopBtn" class="btn-glam locked">WAJIB BACA SELAMA 01:00 (W/S UNTUK GULIR)</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- PEMAIN KANAN -->
+    <section id="p2Pane" class="pane pane-right">
+      <div class="top-hud">
+        <span id="p2Name" class="player-tag">P2</span>
+        <div class="progress-track"><div id="p2Prog" class="progress-fill"></div></div>
+        <span id="p2Count" class="badge-pill badge-green">0/20</span>
+        <span id="p2Score" class="badge-pill">0 Poin</span>
+      </div>
+
+      <div class="stage-area">
+        <div id="p2Avatar" class="avatar-wrap"></div>
+        <div class="side-stats">
+          <span id="p2AccBadge" class="badge-pill badge-blue">Asesoris: 8/8</span>
+          <span id="p2Streak" class="streak-warn" style="display:none;">Salah Beruntun: 0/3</span>
+        </div>
+      </div>
+
+      <div id="p2QuizCard" class="quiz-card"></div>
+
+      <div class="control-hint">
+        Pilih: <span class="keycap">▲</span><span class="keycap">◄</span><span class="keycap">▼</span><span class="keycap">►</span>
+        &nbsp;|&nbsp; Jawab / Centang: <span class="keycap">SHIFT KANAN</span>
+      </div>
+
+      <!-- Popup Materi Wajib 1 Menit (3x Salah Berturut-turut) -->
+      <div id="p2Popup" class="modal-overlay" style="display:none;">
+        <div class="top-hud" style="border-color:#ff006e;">
+          <span class="player-tag" style="color:#ff4d6d;">3× SALAH BERUNTUN! BACA MATERI</span>
+          <span id="p2PopTimer" class="badge-pill" style="background:#d90429;">01:00</span>
+        </div>
+        <div id="p2PopBody" class="popup-scroll scroll-box"></div>
+        <div id="p2PopBtn" class="btn-glam locked">WAJIB BACA SELAMA 01:00 (▲/▼ UNTUK GULIR)</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/accessories-catalog.js"></script>
+  <script src="js/avatar-meshes.js"></script>
+  <script src="js/avatar-renderer.js"></script>
+  <script src="js/data-materi.js"></script>
+  <script src="js/data-soal.js"></script>
+  <script>
+    const state = window.loadGameState();
+    const TOTAL_SOAL = window.GAME_SOAL.length; // 20 soal
+    // Hanya 8 slot asesoris tambahan yang boleh hilang; Baju (top) & Celana/Rok/Sarung (bottom) DILINDUNGI agar tetap sopan!
+    const REMOVABLE = window.REMOVABLE_SLOTS.slice();
+    const MAX_ACC = REMOVABLE.length; // 8
+
+    const ISIAN_KEYS = [
+      "A","B","C","D","E","F","G","H","I",
+      "J","K","L","M","N","O","P","Q","R",
+      "S","T","U","V","W","X","Y","Z","HAPUS",
+      "KIRIM"
+    ];
+
+    // Fisher-Yates Shuffle
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let q1 = shuffle(window.GAME_SOAL.map((_, i) => i));
+    let q2 = shuffle(window.GAME_SOAL.map((_, i) => i));
+
+    const startTime = Date.now();
+    state.p1.lostSlots = []; state.p1.score = 0; state.p1.correctCount = 0; state.p1.wrongTotal = 0; state.p1.finished = false;
+    state.p2.lostSlots = []; state.p2.score = 0; state.p2.correctCount = 0; state.p2.wrongTotal = 0; state.p2.finished = false;
+
+    function createSession(queue) {
+      return {
+        queue: queue,
+        optOrder: shuffle(["A", "B", "C", "D"]), // Urutan acak pilihan jawaban untuk soal aktif
+        focusIdx: 0,
+        pgkSelected: new Set(), // menyimpan huruf tampilan ("A".."D") atau huruf asli
+        isianText: "",
+        isianKeyIdx: 0,
+        expression: "happy",
+        consecutiveWrong: 0,
+        feedback: null,
+        waitingNext: false,
+        popupOpen: false,
+        popupSec: 0,
+        popupTimer: null,
+        availableSlots: shuffle(REMOVABLE)
+      };
+    }
+
+    const sess = { p1: createSession(q1), p2: createSession(q2) };
+
+    // Pastikan soal aktif P1 dan P2 TIDAK PERNAH SAMA!
+    function ensureDistinctFront(who) {
+      const other = who === "p1" ? "p2" : "p1";
+      const myQ = sess[who].queue;
+      const otQ = sess[other].queue;
+      if (state[other].finished || otQ.length === 0 || myQ.length <= 1) return;
+      const otherActive = otQ[0];
+      if (myQ[0] === otherActive) {
+        // Cari soal lain dalam antrean yang berbeda dari soal aktif lawan
+        for (let k = 1; k < myQ.length; k++) {
+          if (myQ[k] !== otherActive) {
+            const tmp = myQ[0];
+            myQ[0] = myQ[k];
+            myQ[k] = tmp;
+            break;
+          }
+        }
+      }
+    }
+
+    // Pastikan soal pertama P1 & P2 berbeda sejak awal
+    ensureDistinctFront("p2");
+
+    // Populate material popups
+    const materiHTML = window.GAME_MATERI.sections.map(s =>
+      `<h4>${s.heading}</h4>` + s.paragraphs.map(p => `<p>${p}</p>`).join("")
+    ).join("");
+    document.getElementById("p1PopBody").innerHTML = materiHTML;
+    document.getElementById("p2PopBody").innerHTML = materiHTML;
+
+    document.getElementById("p1Name").textContent = state.p1.name || "SISWA KIRI";
+    document.getElementById("p2Name").textContent = state.p2.name || "SISWA KANAN";
+
+    function fmt(sec) {
+      return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    }
+
+    function renderAvatar(who, animClass = "") {
+      const wrap = document.getElementById(who + "Avatar");
+      wrap.innerHTML = window.renderCharacterSVG(state[who], sess[who].expression);
+      wrap.classList.remove("anim-sad", "anim-happy");
+      if (animClass) {
+        void wrap.offsetWidth;
+        wrap.classList.add(animClass);
+      }
+      const rem = MAX_ACC - state[who].lostSlots.length;
+      document.getElementById(who + "AccBadge").textContent = `Asesoris: ${rem}/${MAX_ACC}`;
+    }
+
+    function renderHUD(who) {
+      const p = state[who];
+      const s = sess[who];
+      document.getElementById(who + "Count").textContent = `${p.correctCount}/${TOTAL_SOAL}`;
+      document.getElementById(who + "Score").textContent = `${p.score} Poin`;
+      document.getElementById(who + "Prog").style.width = `${(p.correctCount / TOTAL_SOAL) * 100}%`;
+
+      const stEl = document.getElementById(who + "Streak");
+      if (s.consecutiveWrong > 0) {
+        stEl.style.display = "inline-block";
+        stEl.textContent = `Salah Beruntun: ${s.consecutiveWrong}/3`;
+      } else {
+        stEl.style.display = "none";
+      }
+    }
+
+    function getOptionText(q, origLetter) {
+      if (origLetter === "A") return q.opsi_a;
+      if (origLetter === "B") return q.opsi_b;
+      if (origLetter === "C") return q.opsi_c;
+      return q.opsi_d;
+    }
+
+    function renderQuiz(who) {
+      renderHUD(who);
+      const p = state[who];
+      const s = sess[who];
+      const card = document.getElementById(who + "QuizCard");
+
+      if (p.finished) {
+        card.innerHTML = `<div class="finished-banner">
+          <div style="font-size:1.3rem;font-weight:900;color:#80ed99;">🎉 SEMUA 20 SOAL SELESAI!</div>
+          <div style="font-size:0.95rem;color:#ffd166;">Skor: <b>${p.score}</b> • Asesoris Tersisa: <b>${MAX_ACC - p.lostSlots.length}/${MAX_ACC}</b></div>
+          <div style="font-size:0.85rem;color:#ccc;">Menunggu temanmu menyelesaikan kuis...</div>
+        </div>`;
+        return;
+      }
+
+      const q = window.GAME_SOAL[s.queue[0]];
+      const tipeLabel = q.tipe === "PG" ? "PILIHAN GANDA" : (q.tipe === "PGK" ? "PILIHAN GANDA KOMPLEKS (CENTANG SEMUA YANG BENAR)" : "ISIAN SINGKAT (1 KATA)");
+
+      let bodyHtml = `
+        <div class="q-meta">
+          <span class="badge-pill">${q.id} • ${tipeLabel}</span>
+          <span style="color:#ffd166;font-weight:800;">Sisa: ${s.queue.length} Soal</span>
+        </div>
+        <div class="q-text">${q.pertanyaan}</div>
+      `;
+
+      if (q.tipe === "PG" || q.tipe === "PGK") {
+        const displayLetters = ["A", "B", "C", "D"];
+        bodyHtml += `<div class="options-list">`;
+        s.optOrder.forEach((origLetter, idx) => {
+          const dispLetter = displayLetters[idx];
+          const isFocus = !s.waitingNext && s.focusIdx === idx;
+          const isChecked = q.tipe === "PGK" && s.pgkSelected.has(idx);
+          bodyHtml += `<div class="opt-item ${isChecked ? 'checked' : ''} ${isFocus ? 'focus-ring' : ''}">
+            <span class="opt-badge">${q.tipe === "PGK" ? (isChecked ? "✓" : dispLetter) : dispLetter}</span>
+            <span>${getOptionText(q, origLetter)}</span>
+          </div>`;
+        });
+        bodyHtml += `</div>`;
+
+        // Tombol KIRIM PGK selalu terlihat penuh di luar area scroll!
+        if (q.tipe === "PGK") {
+          const isBtnFocus = !s.waitingNext && s.focusIdx === 4;
+          const chosenLabels = Array.from(s.pgkSelected).sort((a,b) => a - b).map(i => displayLetters[i]).join(", ");
+          bodyHtml += `<div class="pgk-submit-wrap">
+            <div class="btn-glam pgk-submit-btn ${isBtnFocus ? 'focus-ring' : ''}">
+              KIRIM JAWABAN PGK (${chosenLabels || "Belum dipilih"})
+            </div>
+          </div>`;
+        }
+      } else {
+        // ISIAN dengan keypad mini
+        bodyHtml += `<div class="isian-display">${s.isianText || "KETIK JAWABAN..."}</div>`;
+        bodyHtml += `<div class="mini-kb">`;
+        ISIAN_KEYS.forEach((k, idx) => {
+          const cls = ["mini-key"];
+          if (k === "HAPUS") cls.push("act");
+          if (k === "KIRIM") cls.push("send");
+          if (!s.waitingNext && s.isianKeyIdx === idx) cls.push("focus-ring");
+          bodyHtml += `<div class="${cls.join(" ")}">${k}</div>`;
+        });
+        bodyHtml += `</div>`;
+      }
+
+      if (s.feedback) {
+        bodyHtml += `<div class="feedback-box ${s.feedback.ok ? 'ok' : 'err'}">
+          ${s.feedback.msg}
+          <div style="margin-top:2px;color:#ffd166;">Tekan SHIFT untuk lanjut ke soal berikutnya ➔</div>
+        </div>`;
+      }
+
+      card.innerHTML = bodyHtml;
+    }
+
+    function openMandatoryPopup(who) {
+      const s = sess[who];
+      s.popupOpen = true;
+      s.popupSec = 60;
+      window.SFX.alert();
+      const pop = document.getElementById(who + "Popup");
+      pop.style.display = "flex";
+      document.getElementById(who + "PopBody").scrollTop = 0;
+
+      function updatePopUI() {
+        document.getElementById(who + "PopTimer").textContent = s.popupSec > 0 ? fmt(s.popupSec) : "SELESAI!";
+        const btn = document.getElementById(who + "PopBtn");
+        if (s.popupSec > 0) {
+          btn.className = "btn-glam locked";
+          btn.textContent = `WAJIB BACA MATERI (${fmt(s.popupSec)})`;
+        } else {
+          btn.className = "btn-glam ready-on focus-ring";
+          btn.textContent = "WAKTU SELESAI — TEKAN SHIFT UNTUK LANJUT KUIS!";
+        }
+      }
+      updatePopUI();
+      clearInterval(s.popupTimer);
+      s.popupTimer = setInterval(() => {
+        if (s.popupSec > 0) {
+          s.popupSec--;
+          if (s.popupSec === 0) window.SFX.correct();
+          updatePopUI();
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(who, isCorrect, q) {
+      const p = state[who];
+      const s = sess[who];
+      const currentIdx = s.queue.shift();
+
+      if (isCorrect) {
+        p.correctCount++;
+        p.score += q.poin;
+        s.consecutiveWrong = 0;
+        s.expression = "happy";
+        window.SFX.correct();
+        renderAvatar(who, "anim-happy");
+        s.feedback = { ok: true, msg: `✓ BENAR! (+${q.poin} poin) — Hebat, jawabanmu tepat!` };
+      } else {
+        p.wrongTotal++;
+        s.consecutiveWrong++;
+        s.expression = "sad";
+
+        // Lepas 1 asesoris tambahan saja (Baju & Celana/Rok/Sarung TIDAK PERNAH HILANG!)
+        let lostLabel = "Tidak ada asesoris tersisa";
+        if (s.availableSlots.length > 0) {
+          const slotToRemove = s.availableSlots.pop();
+          p.lostSlots.push(slotToRemove);
+          const model = window.AVATAR_MODELS.find(m => m.id === p.modelId) || window.AVATAR_MODELS[0];
+          const slots = window.getAccessorySlots(model.gender);
+          const slotObj = slots.find(x => x.slot === slotToRemove);
+          lostLabel = slotObj ? slotObj.label.replace(/^\d+\.\s*/, "") : slotToRemove;
+        }
+        window.SFX.wrong();
+        renderAvatar(who, "anim-sad");
+
+        // Masukkan kembali soal salah ke antrean secara acak
+        const insertPos = s.queue.length === 0 ? 0 : Math.floor(Math.random() * s.queue.length) + 1;
+        s.queue.splice(insertPos, 0, currentIdx);
+
+        // JANGAN tampilkan jawaban benar saat salah — biarkan siswa mencari sendiri di materi!
+        s.feedback = {
+          ok: false,
+          msg: `✗ SALAH! Asesoris "${lostLabel}" terlepas & soal ini akan muncul lagi nanti. Cari jawabannya sendiri di materi ya!`
+        };
+      }
+
+      s.waitingNext = true;
+      renderQuiz(who);
+
+      if (!isCorrect && s.consecutiveWrong >= 3) {
+        s.consecutiveWrong = 0;
+        openMandatoryPopup(who);
+      }
+    }
+
+    function advanceNext(who) {
+      const p = state[who];
+      const s = sess[who];
+      s.waitingNext = false;
+      s.feedback = null;
+      s.focusIdx = 0;
+      s.pgkSelected.clear();
+      s.isianText = "";
+      s.isianKeyIdx = 0;
+
+      if (s.queue.length === 0) {
+        p.finished = true;
+        p.finishTimeMs = Date.now() - startTime;
+        s.expression = "happy";
+        renderAvatar(who, "anim-happy");
+        window.SFX.win();
+        window.saveGameState(state);
+        if (state.p1.finished && state.p2.finished) {
+          setTimeout(() => { window.location.href = "hasil.html"; }, 1200);
+        }
+      } else {
+        // Pastikan soal berikutnya berbeda dari soal yang sedang tampil di layar pemain lawan!
+        ensureDistinctFront(who);
+        // Acak ulang urutan pilihan jawaban (A, B, C, D) setiap ganti soal!
+        s.optOrder = shuffle(["A", "B", "C", "D"]);
+      }
+      renderQuiz(who);
+    }
+
+    function nav(who, dr, dc) {
+      const p = state[who];
+      const s = sess[who];
+      if (p.finished) return;
+
+      if (s.popupOpen) {
+        const body = document.getElementById(who + "PopBody");
+        body.scrollTop += dr * 55;
+        return;
+      }
+      if (s.waitingNext) return;
+
+      const q = window.GAME_SOAL[s.queue[0]];
+      window.SFX.move();
+      if (q.tipe === "PG") {
+        s.focusIdx = (s.focusIdx + dr + 4) % 4;
+      } else if (q.tipe === "PGK") {
+        s.focusIdx = (s.focusIdx + dr + 5) % 5;
+      } else {
+        const cols = 9;
+        const rows = Math.ceil(ISIAN_KEYS.length / cols);
+        let r = Math.floor(s.isianKeyIdx / cols);
+        let c = s.isianKeyIdx % cols;
+        r = (r + dr + rows) % rows;
+        c = (c + dc + cols) % cols;
+        let nxt = r * cols + c;
+        if (nxt >= ISIAN_KEYS.length) nxt = ISIAN_KEYS.length - 1;
+        s.isianKeyIdx = nxt;
+      }
+      renderQuiz(who);
+    }
+
+    function pressOk(who) {
+      const p = state[who];
+      const s = sess[who];
+      if (p.finished) return;
+
+      if (s.popupOpen) {
+        if (s.popupSec > 0) {
+          window.SFX.wrong();
+          return;
+        }
+        clearInterval(s.popupTimer);
+        s.popupOpen = false;
+        document.getElementById(who + "Popup").style.display = "none";
+        window.SFX.select();
+        advanceNext(who);
+        return;
+      }
+
+      if (s.waitingNext) {
+        window.SFX.select();
+        advanceNext(who);
+        return;
+      }
+
+      const q = window.GAME_SOAL[s.queue[0]];
+
+      if (q.tipe === "PG") {
+        // Petakan indeks pilihan acak kembali ke huruf kunci asli!
+        const origChosen = s.optOrder[s.focusIdx];
+        handleAnswer(who, origChosen === q.kunci.trim().toUpperCase(), q);
+      } else if (q.tipe === "PGK") {
+        if (s.focusIdx < 4) {
+          if (s.pgkSelected.has(s.focusIdx)) s.pgkSelected.delete(s.focusIdx);
+          else s.pgkSelected.add(s.focusIdx);
+          window.SFX.select();
+          renderQuiz(who);
+        } else {
+          if (s.pgkSelected.size === 0) { window.SFX.wrong(); return; }
+          const origChosenList = Array.from(s.pgkSelected).map(idx => s.optOrder[idx]).sort().join(",");
+          const key = q.kunci.split(",").map(x => x.trim().toUpperCase()).sort().join(",");
+          handleAnswer(who, origChosenList === key, q);
+        }
+      } else {
+        const k = ISIAN_KEYS[s.isianKeyIdx];
+        if (k === "HAPUS") {
+          s.isianText = s.isianText.slice(0, -1);
+          window.SFX.move();
+          renderQuiz(who);
+        } else if (k === "KIRIM") {
+          if (!s.isianText.trim()) { window.SFX.wrong(); return; }
+          const ok = s.isianText.trim().toLowerCase() === q.kunci.trim().toLowerCase();
+          handleAnswer(who, ok, q);
+        } else {
+          if (s.isianText.length < 12) s.isianText += k;
+          window.SFX.select();
+          renderQuiz(who);
+        }
+      }
+    }
+
+    window.initKeyboardOnly({
+      p1Up: () => nav("p1", -1, 0),
+      p1Down: () => nav("p1", 1, 0),
+      p1Left: () => nav("p1", 0, -1),
+      p1Right: () => nav("p1", 0, 1),
+      p1Ok: () => pressOk("p1"),
+      p2Up: () => nav("p2", -1, 0),
+      p2Down: () => nav("p2", 1, 0),
+      p2Left: () => nav("p2", 0, -1),
+      p2Right: () => nav("p2", 0, 1),
+      p2Ok: () => pressOk("p2"),
+      teacherSkip: () => {
+        ["p1", "p2"].forEach(w => {
+          if (sess[w].popupOpen) { sess[w].popupSec = 0; }
+        });
+      }
+    });
+
+    renderAvatar("p1");
+    renderAvatar("p2");
+    renderQuiz("p1");
+    renderQuiz("p2");
+  </script>
+</body>
+</html>

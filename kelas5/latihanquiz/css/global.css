@@ -1,0 +1,230 @@
+/* Fashion Battle TIK Kelas V - Offline Splitscreen Stylesheet */
+*, *::before, *::after {
+  box-sizing: border-box;
+  cursor: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #0b0924;
+  color: #ffffff;
+}
+
+.stage-bg {
+  background-image: url('../assets/stage-bg.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.splitscreen {
+  display: grid;
+  grid-template-columns: 1fr 6px 1fr;
+  width: 100vw;
+  height: 100vh;
+}
+
+.divider {
+  background: linear-gradient(180deg, #ffd166 0%, #f72585 35%, #7209b7 65%, #ffd166 100%);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.9);
+  z-index: 20;
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 10px 14px;
+  overflow: hidden;
+}
+
+.pane-left {
+  background: linear-gradient(180deg, rgba(16, 12, 48, 0.55) 0%, rgba(16, 12, 48, 0.35) 55%, rgba(12, 8, 28, 0.85) 100%);
+}
+
+.pane-right {
+  background: linear-gradient(180deg, rgba(36, 10, 48, 0.55) 0%, rgba(36, 10, 48, 0.35) 55%, rgba(18, 6, 28, 0.85) 100%);
+}
+
+/* Top HUD Bar */
+.top-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 11, 38, 0.88);
+  border: 2px solid #ffd166;
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 5;
+  flex-shrink: 0;
+}
+
+.player-tag {
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.4px;
+  color: #ffd166;
+  white-space: nowrap;
+}
+
+.badge-pill {
+  background: linear-gradient(135deg, #f72585, #7209b7);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  border: 1.5px solid #ffd166;
+  white-space: nowrap;
+}
+
+.badge-green {
+  background: linear-gradient(135deg, #2b9348, #55a630);
+}
+
+.badge-blue {
+  background: linear-gradient(135deg, #0077b6, #00b4d8);
+}
+
+.progress-track {
+  flex: 1;
+  height: 15px;
+  background: #1a143a;
+  border-radius: 999px;
+  border: 1.5px solid #ffd166;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38b000, #9ef01a);
+  transition: width 0.35s ease;
+}
+
+.control-hint {
+  text-align: center;
+  font-size: 0.76rem;
+  color: #ffe599;
+  background: rgba(10, 8, 28, 0.78);
+  border: 1px solid rgba(255, 209, 102, 0.4);
+  border-radius: 10px;
+  padding: 4px 8px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.keycap {
+  display: inline-block;
+  background: #2b235a;
+  border: 1px solid #ffd166;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-weight: 800;
+  color: #ffffff;
+  font-size: 0.72rem;
+  margin: 0 2px;
+}
+
+.btn-glam {
+  background: linear-gradient(180deg, #ffbe0b 0%, #fb5607 100%);
+  color: #1f0a00;
+  font-weight: 900;
+  border: 2px solid #fff3b0;
+  border-radius: 12px;
+  padding: 8px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 0 #9e2a2b;
+  text-align: center;
+}
+
+.btn-glam.ready-on {
+  background: linear-gradient(180deg, #80ed99 0%, #38b000 100%);
+  color: #062100;
+  border-color: #ffffff;
+  box-shadow: 0 0 18px rgba(128, 237, 153, 0.85);
+}
+
+.btn-glam.locked {
+  background: #3d3859;
+  color: #9b95b8;
+  border-color: #6c668c;
+  box-shadow: none;
+}
+
+.focus-ring {
+  outline: 3px solid #00f5d4 !important;
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.9) !important;
+  transform: scale(1.03);
+  transition: transform 0.1s ease;
+}
+
+.mouse-warning {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #d90429;
+  color: #ffffff;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.86rem;
+  border: 2px solid #ffd166;
+  box-shadow: 0 4px 20px rgba(217, 4, 41, 0.7);
+  z-index: 9999;
+  display: none;
+}
+
+/* Modal Overlay per-pane */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 6, 26, 0.97);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 3px solid #ff006e;
+}
+
+/* Animations */
+@keyframes shakeSad {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-2deg); }
+  40% { transform: translateX(10px) rotate(2deg); }
+  60% { transform: translateX(-8px) rotate(-1deg); }
+  80% { transform: translateX(8px) rotate(1deg); }
+}
+
+@keyframes popHappy {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07) translateY(-6px); }
+  100% { transform: scale(1); }
+}
+
+.anim-sad {
+  animation: shakeSad 0.55s ease;
+}
+
+.anim-happy {
+  animation: popHappy 0.45s ease;
+}
+
+/* Scrollbar clean */
+.scroll-box {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffd166 #1b1640;
+}

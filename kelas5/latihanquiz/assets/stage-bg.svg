@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070b24"/>
+      <stop offset="45%" stop-color="#172052"/>
+      <stop offset="72%" stop-color="#3a1c5c"/>
+      <stop offset="100%" stop-color="#140c24"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141840"/>
+      <stop offset="50%" stop-color="#22194a"/>
+      <stop offset="100%" stop-color="#0e0b22"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c3a28"/>
+      <stop offset="40%" stop-color="#43281b"/>
+      <stop offset="100%" stop-color="#24140d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#ffbe0b" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#f72585" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="400" cy="240" r="260" fill="url(#glow)"/>
+  <!-- Stars -->
+  <g fill="#fff" opacity="0.8">
+    <circle cx="80" cy="50" r="1.5"/><circle cx="160" cy="90" r="1.2"/><circle cx="240" cy="40" r="1.8"/>
+    <circle cx="330" cy="70" r="1.1"/><circle cx="460" cy="45" r="1.6"/><circle cx="540" cy="85" r="1.2"/>
+    <circle cx="650" cy="55" r="1.9"/><circle cx="720" cy="95" r="1.3"/><circle cx="110" cy="140" r="1.1"/>
+    <circle cx="690" cy="145" r="1.4"/><circle cx="410" cy="30" r="1.5"/>
+  </g>
+  <!-- Distant City Skyline -->
+  <g fill="#0e1233" opacity="0.9">
+    <rect x="0" y="210" width="45" height="90"/><rect x="50" y="185" width="35" height="115"/>
+    <rect x="92" y="220" width="55" height="80"/><rect x="160" y="195" width="42" height="105"/>
+    <rect x="590" y="190" width="45" height="110"/><rect x="645" y="170" width="50" height="130"/>
+    <rect x="705" y="205" width="40" height="95"/><rect x="750" y="185" width="50" height="115"/>
+  </g>
+  <!-- Glowing Bridge -->
+  <path d="M0,285 Q200,255 400,285 Q600,255 800,285" fill="none" stroke="#ffd166" stroke-width="3" opacity="0.7"/>
+  <path d="M0,295 L800,295" stroke="#ffbe0b" stroke-width="2" opacity="0.6"/>
+  <g fill="#ffd166" opacity="0.85">
+    <circle cx="80" cy="276" r="2.5"/><circle cx="140" cy="270" r="2.5"/><circle cx="200" cy="268" r="2.5"/>
+    <circle cx="260" cy="272" r="2.5"/><circle cx="320" cy="278" r="2.5"/><circle cx="480" cy="278" r="2.5"/>
+    <circle cx="540" cy="272" r="2.5"/><circle cx="600" cy="268" r="2.5"/><circle cx="660" cy="270" r="2.5"/>
+    <circle cx="720" cy="276" r="2.5"/>
+  </g>
+  <!-- Water Reflection -->
+  <rect x="0" y="300" width="800" height="115" fill="url(#water)"/>
+  <g stroke="#ffd166" stroke-width="1.5" opacity="0.25">
+    <line x1="120" y1="320" x2="220" y2="320"/><line x1="560" y1="325" x2="680" y2="325"/>
+    <line x1="300" y1="345" x2="490" y2="345"/><line x1="180" y1="365" x2="340" y2="365"/>
+    <line x1="480" y1="370" x2="630" y2="370"/>
+  </g>
+  <!-- Wooden Pier Runway -->
+  <rect x="0" y="410" width="800" height="190" fill="url(#wood)"/>
+  <g stroke="#1b0e08" stroke-width="2" opacity="0.55">
+    <line x1="0" y1="435" x2="800" y2="435"/><line x1="0" y1="465" x2="800" y2="465"/>
+    <line x1="0" y1="500" x2="800" y2="500"/><line x1="0" y1="540" x2="800" y2="540"/>
+    <line x1="0" y1="580" x2="800" y2="580"/>
+  </g>
+  <!-- Pier Railing & Lights -->
+  <rect x="0" y="405" width="800" height="8" fill="#7f5539"/>
+  <g fill="#ffbe0b">
+    <circle cx="60" cy="402" r="5" opacity="0.9"/><circle cx="230" cy="402" r="5" opacity="0.9"/>
+    <circle cx="570" cy="402" r="5" opacity="0.9"/><circle cx="740" cy="402" r="5" opacity="0.9"/>
+  </g>
+</svg>

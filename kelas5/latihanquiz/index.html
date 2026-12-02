@@ -1,1 +1,226 @@
-a
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fashion Battle TIK Kelas V — Masukkan Nama</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    .hero-title {
+      text-align: center;
+      margin: 6px 0 4px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffd166;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.7);
+      letter-spacing: 0.5px;
+    }
+    .name-display {
+      background: rgba(15, 11, 38, 0.9);
+      border: 2.5px solid #ffd166;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin: 8px 0 10px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 2px;
+      color: #00f5d4;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kb-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      flex: 1;
+      align-content: center;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .kb-key {
+      background: rgba(31, 24, 72, 0.92);
+      border: 2px solid rgba(255, 209, 102, 0.55);
+      border-radius: 10px;
+      padding: 11px 4px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #ffffff;
+    }
+    .kb-key.special {
+      background: linear-gradient(135deg, #f72585, #7209b7);
+      font-size: 0.78rem;
+    }
+    .kb-key.done-key {
+      grid-column: span 2;
+      background: linear-gradient(180deg, #ffbe0b, #fb5607);
+      color: #1a0900;
+      font-weight: 900;
+    }
+    .status-ready {
+      margin-top: 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(10, 8, 28, 0.8);
+      border: 1.5px solid rgba(255, 209, 102, 0.4);
+    }
+    .status-ready.ok {
+      background: rgba(56, 176, 0, 0.25);
+      border-color: #80ed99;
+      color: #80ed99;
+    }
+  </style>
+</head>
+<body class="stage-bg">
+  <div class="splitscreen">
+    <!-- PEMAIN KIRI -->
+    <section class="pane pane-left">
+      <div class="top-hud">
+        <span class="player-tag">SISWA KIRI (P1)</span>
+        <span class="badge-pill">TAHAP 1/4: NAMA</span>
+      </div>
+      <div class="hero-title">FASHION BATTLE TIK KELAS V</div>
+      <div id="p1NameBox" class="name-display">KETIK NAMAMU...</div>
+      <div id="p1Keyboard" class="kb-grid"></div>
+      <div id="p1Status" class="status-ready">Masukkan nama lalu pilih <b>OK LANJUT</b></div>
+      <div class="control-hint">
+        Navigasi: <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+        &nbsp;|&nbsp; Pilih / OK: <span class="keycap">SHIFT KIRI</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- PEMAIN KANAN -->
+    <section class="pane pane-right">
+      <div class="top-hud">
+        <span class="player-tag">SISWA KANAN (P2)</span>
+        <span class="badge-pill">TAHAP 1/4: NAMA</span>
+      </div>
+      <div class="hero-title">FASHION BATTLE TIK KELAS V</div>
+      <div id="p2NameBox" class="name-display">KETIK NAMAMU...</div>
+      <div id="p2Keyboard" class="kb-grid"></div>
+      <div id="p2Status" class="status-ready">Masukkan nama lalu pilih <b>OK LANJUT</b></div>
+      <div class="control-hint">
+        Navigasi: <span class="keycap">▲</span><span class="keycap">◄</span><span class="keycap">▼</span><span class="keycap">►</span>
+        &nbsp;|&nbsp; Pilih / OK: <span class="keycap">SHIFT KANAN</span>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/controls.js"></script>
+  <script>
+    const state = window.resetGameState();
+    const KEYS = [
+      "A","B","C","D","E","F","G",
+      "H","I","J","K","L","M","N",
+      "O","P","Q","R","S","T","U",
+      "V","W","X","Y","Z","SPASI","HAPUS",
+      "OK LANJUT"
+    ];
+    const COLS = 7;
+
+    const ui = {
+      p1: { name: "", idx: 0, ready: false, box: document.getElementById("p1NameBox"), kb: document.getElementById("p1Keyboard"), st: document.getElementById("p1Status") },
+      p2: { name: "", idx: 0, ready: false, box: document.getElementById("p2NameBox"), kb: document.getElementById("p2Keyboard"), st: document.getElementById("p2Status") }
+    };
+
+    function renderPane(key) {
+      const p = ui[key];
+      p.box.textContent = p.name.length ? p.name : "KETIK NAMAMU...";
+      p.kb.innerHTML = KEYS.map((k, i) => {
+        const cls = ["kb-key"];
+        if (k === "SPASI" || k === "HAPUS") cls.push("special");
+        if (k === "OK LANJUT") cls.push("done-key");
+        if (i === p.idx && !p.ready) cls.push("focus-ring");
+        return `<div class="${cls.join(" ")}">${k}</div>`;
+      }).join("");
+
+      if (p.ready) {
+        p.st.className = "status-ready ok";
+        p.st.innerHTML = `SIAP! Halo <b>${p.name}</b> — Menunggu temanmu...`;
+      } else {
+        p.st.className = "status-ready";
+        p.st.innerHTML = `Masukkan nama (min. 2 huruf) lalu pilih <b>OK LANJUT</b>`;
+      }
+    }
+
+    function move(key, dr, dc) {
+      const p = ui[key];
+      if (p.ready) return;
+      window.SFX.move();
+      let row = Math.floor(p.idx / COLS);
+      let col = p.idx % COLS;
+      const totalRows = Math.ceil(KEYS.length / COLS);
+      row = (row + dr + totalRows) % totalRows;
+      col = (col + dc + COLS) % COLS;
+      let next = row * COLS + col;
+      if (next >= KEYS.length) next = KEYS.length - 1;
+      p.idx = next;
+      renderPane(key);
+    }
+
+    function pressOk(key) {
+      const p = ui[key];
+      if (p.ready) return;
+      const k = KEYS[p.idx];
+      if (k === "HAPUS") {
+        p.name = p.name.slice(0, -1);
+        window.SFX.move();
+      } else if (k === "SPASI") {
+        if (p.name.length < 14 && p.name.length > 0) p.name += " ";
+        window.SFX.select();
+      } else if (k === "OK LANJUT") {
+        const clean = p.name.trim();
+        if (clean.length < 2) {
+          window.SFX.wrong();
+          p.st.innerHTML = "<span style='color:#ff4d6d'>Nama minimal 2 huruf dulu ya!</span>";
+          return;
+        }
+        p.name = clean;
+        p.ready = true;
+        window.SFX.correct();
+        checkBothReady();
+      } else {
+        if (p.name.length < 14) p.name += k;
+        window.SFX.select();
+      }
+      renderPane(key);
+    }
+
+    function checkBothReady() {
+      if (ui.p1.ready && ui.p2.ready) {
+        state.p1.name = ui.p1.name;
+        state.p2.name = ui.p2.name;
+        window.saveGameState(state);
+        setTimeout(() => { window.location.href = "setup.html"; }, 550);
+      }
+    }
+
+    window.initKeyboardOnly({
+      p1Up: () => move("p1", -1, 0),
+      p1Down: () => move("p1", 1, 0),
+      p1Left: () => move("p1", 0, -1),
+      p1Right: () => move("p1", 0, 1),
+      p1Ok: () => pressOk("p1"),
+      p2Up: () => move("p2", -1, 0),
+      p2Down: () => move("p2", 1, 0),
+      p2Left: () => move("p2", 0, -1),
+      p2Right: () => move("p2", 0, 1),
+      p2Ok: () => pressOk("p2")
+    });
+
+    renderPane("p1");
+    renderPane("p2");
+  </script>
+</body>
+</html>

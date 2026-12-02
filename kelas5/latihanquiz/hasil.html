@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fashion Battle TIK — Panggung Pemenang</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    .result-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #ffbe0b, #f72585, #7209b7);
+      border: 3px solid #fff3b0;
+      border-radius: 999px;
+      padding: 10px 32px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      box-shadow: 0 0 28px rgba(255, 190, 11, 0.7);
+    }
+    .podium-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      margin: 14px 0;
+      min-height: 0;
+    }
+    .podium-card {
+      background: rgba(15, 11, 38, 0.88);
+      border: 3px solid #ffd166;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .podium-card.champ {
+      border-color: #80ed99;
+      box-shadow: 0 0 30px rgba(128, 237, 153, 0.55);
+    }
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .stat-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid rgba(255, 209, 102, 0.25);
+    }
+    .stat-table td:last-child {
+      text-align: right;
+      font-weight: 900;
+      color: #ffd166;
+    }
+  </style>
+</head>
+<body class="stage-bg">
+  <div class="result-wrap">
+    <div id="winnerBanner" class="winner-banner">🏆 HASIL AKHIR FASHION BATTLE TIK 🏆</div>
+
+    <div class="podium-grid">
+      <div id="p1Card" class="podium-card">
+        <div id="p1Rank" class="badge-pill">PESERTA 1</div>
+        <div id="p1Avatar" style="height:230px;width:190px;"></div>
+        <div id="p1Name" style="font-size:1.25rem;font-weight:900;color:#ffd166;">P1</div>
+        <table class="stat-table" id="p1Stats"></table>
+      </div>
+
+      <div id="p2Card" class="podium-card">
+        <div id="p2Rank" class="badge-pill">PESERTA 2</div>
+        <div id="p2Avatar" style="height:230px;width:190px;"></div>
+        <div id="p2Name" style="font-size:1.25rem;font-weight:900;color:#ffd166;">P2</div>
+        <table class="stat-table" id="p2Stats"></table>
+      </div>
+    </div>
+
+    <div class="btn-glam ready-on focus-ring" style="padding:12px 28px;font-size:1rem;">
+      TEKAN SHIFT KIRI ATAU SHIFT KANAN UNTUK MAIN LAGI
+    </div>
+  </div>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/accessories-catalog.js"></script>
+  <script src="js/avatar-meshes.js"></script>
+  <script src="js/avatar-renderer.js"></script>
+  <script>
+    const state = window.loadGameState();
+    const p1 = state.p1, p2 = state.p2;
+    const MAX_ACC = window.REMOVABLE_SLOTS ? window.REMOVABLE_SLOTS.length : 8;
+    const acc1 = Math.max(0, MAX_ACC - (p1.lostSlots ? p1.lostSlots.length : 0));
+    const acc2 = Math.max(0, MAX_ACC - (p2.lostSlots ? p2.lostSlots.length : 0));
+
+    // Winner determined by remaining accessories, then fewest wrong attempts, then fastest time
+    let winner = "SERI!";
+    if (acc1 > acc2 || (acc1 === acc2 && p1.wrongTotal < p2.wrongTotal) || (acc1 === acc2 && p1.wrongTotal === p2.wrongTotal && p1.finishTimeMs < p2.finishTimeMs)) {
+      winner = "🏆 PEMENANG: " + p1.name + " 🏆";
+      document.getElementById("p1Card").classList.add("champ");
+      document.getElementById("p1Rank").textContent = "👑 JUARA 1";
+      document.getElementById("p2Rank").textContent = "⭐ JUARA 2";
+    } else if (acc2 > acc1 || (acc1 === acc2 && p2.wrongTotal < p1.wrongTotal) || (acc1 === acc2 && p1.wrongTotal === p2.wrongTotal && p2.finishTimeMs < p1.finishTimeMs)) {
+      winner = "🏆 PEMENANG: " + p2.name + " 🏆";
+      document.getElementById("p2Card").classList.add("champ");
+      document.getElementById("p2Rank").textContent = "👑 JUARA 1";
+      document.getElementById("p1Rank").textContent = "⭐ JUARA 2";
+    } else {
+      winner = "🏆 HASIL SERI — KEDUANYA HEBAT! 🏆";
+    }
+
+    document.getElementById("winnerBanner").textContent = winner;
+
+    function fillCard(who, p, acc) {
+      document.getElementById(who + "Name").textContent = p.name;
+      document.getElementById(who + "Avatar").innerHTML = window.renderCharacterSVG(p, "happy");
+      const sec = Math.round((p.finishTimeMs || 0) / 1000);
+      document.getElementById(who + "Stats").innerHTML = `
+        <tr><td>Soal Tuntas</td><td>${p.correctCount} / 20</td></tr>
+        <tr><td>Asesoris Tersisa</td><td>${acc} / ${MAX_ACC}</td></tr>
+        <tr><td>Total Kesalahan</td><td>${p.wrongTotal} kali</td></tr>
+        <tr><td>Total Skor</td><td>${p.score} Poin</td></tr>
+        <tr><td>Waktu Selesai</td><td>${sec} detik</td></tr>
+      `;
+    }
+
+    fillCard("p1", p1, acc1);
+    fillCard("p2", p2, acc2);
+
+    function replay() {
+      window.SFX.select();
+      window.resetGameState();
+      window.location.href = "index.html";
+    }
+
+    window.initKeyboardOnly({
+      p1Ok: replay,
+      p2Ok: replay
+    });
+  </script>
+</body>
+</html>

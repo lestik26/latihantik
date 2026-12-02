@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fashion Battle TIK — Baca Materi (3 Menit)</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    .materi-box {
+      flex: 1;
+      background: rgba(13, 10, 34, 0.92);
+      border: 2px solid rgba(255, 209, 102, 0.65);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 8px 0;
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+    .materi-box h3 {
+      color: #ffd166;
+      margin: 12px 0 6px;
+      font-size: 1rem;
+      border-bottom: 1px solid rgba(255, 209, 102, 0.3);
+      padding-bottom: 3px;
+    }
+    .materi-box p {
+      margin: 0 0 8px;
+      color: #edf2f4;
+      text-align: justify;
+    }
+    .materi-header {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(247,37,133,0.25), rgba(114,9,183,0.25));
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+    }
+    .timer-pill {
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #d90429;
+      color: #fff;
+      border: 2px solid #ffd166;
+    }
+    .timer-pill.done {
+      background: #38b000;
+    }
+    .ready-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body class="stage-bg">
+  <div class="splitscreen">
+    <!-- PEMAIN KIRI -->
+    <section class="pane pane-left">
+      <div class="top-hud">
+        <span id="p1Title" class="player-tag">P1</span>
+        <span id="p1Timer" class="timer-pill">03:00</span>
+      </div>
+      <div id="p1Materi" class="materi-box scroll-box"></div>
+      <div class="ready-bar">
+        <div class="control-hint" style="margin:0;flex:1;">
+          Gulir: <span class="keycap">W</span><span class="keycap">S</span> &nbsp;|&nbsp; Ready: <span class="keycap">SHIFT KIRI</span>
+        </div>
+        <div id="p1ReadyBtn" class="btn-glam locked">TUNGGU 03:00</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- PEMAIN KANAN -->
+    <section class="pane pane-right">
+      <div class="top-hud">
+        <span id="p2Title" class="player-tag">P2</span>
+        <span id="p2Timer" class="timer-pill">03:00</span>
+      </div>
+      <div id="p2Materi" class="materi-box scroll-box"></div>
+      <div class="ready-bar">
+        <div class="control-hint" style="margin:0;flex:1;">
+          Gulir: <span class="keycap">▲</span><span class="keycap">▼</span> &nbsp;|&nbsp; Ready: <span class="keycap">SHIFT KANAN</span>
+        </div>
+        <div id="p2ReadyBtn" class="btn-glam locked">TUNGGU 03:00</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/data-materi.js"></script>
+  <script>
+    const state = window.loadGameState();
+    document.getElementById("p1Title").textContent = "MATERI • " + (state.p1.name || "P1");
+    document.getElementById("p2Title").textContent = "MATERI • " + (state.p2.name || "P2");
+
+    function buildMateriHTML() {
+      const m = window.GAME_MATERI;
+      let html = `<div class="materi-header">
+        <div style="font-weight:900;color:#ffd166;font-size:0.95rem;">${m.title}</div>
+        <div style="font-size:0.78rem;color:#8ecae6;font-weight:700;">${m.subtitle}</div>
+        <div style="font-size:0.72rem;color:#ccc;">${m.school}</div>
+      </div>`;
+      m.sections.forEach(sec => {
+        html += `<h3>${sec.heading}</h3>`;
+        sec.paragraphs.forEach(p => { html += `<p>${p}</p>`; });
+      });
+      return html;
+    }
+
+    const p1Box = document.getElementById("p1Materi");
+    const p2Box = document.getElementById("p2Materi");
+    const htmlContent = buildMateriHTML();
+    p1Box.innerHTML = htmlContent;
+    p2Box.innerHTML = htmlContent;
+
+    let secondsLeft = 180; // 3 menit wajib baca
+    let p1Ready = false;
+    let p2Ready = false;
+
+    function fmt(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return m + ":" + s;
+    }
+
+    function updateTimerUI() {
+      const txt = secondsLeft > 0 ? fmt(secondsLeft) : "WAKTU HABIS!";
+      ["p1", "p2"].forEach(k => {
+        const tEl = document.getElementById(k + "Timer");
+        tEl.textContent = txt;
+        if (secondsLeft <= 0) tEl.classList.add("done");
+
+        const btn = document.getElementById(k + "ReadyBtn");
+        const isR = (k === "p1") ? p1Ready : p2Ready;
+        if (secondsLeft > 0) {
+          btn.className = "btn-glam locked";
+          btn.textContent = "TUNGGU " + fmt(secondsLeft);
+        } else if (!isR) {
+          btn.className = "btn-glam focus-ring";
+          btn.textContent = "TEKAN READY!";
+        } else {
+          btn.className = "btn-glam ready-on";
+          btn.textContent = "✓ READY!";
+        }
+      });
+    }
+
+    const timerInterval = setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft--;
+        if (secondsLeft === 0) window.SFX.correct();
+        updateTimerUI();
+      }
+    }, 1000);
+
+    function setReady(who) {
+      if (secondsLeft > 0) {
+        window.SFX.wrong();
+        return;
+      }
+      if (who === "p1" && !p1Ready) { p1Ready = true; window.SFX.select(); }
+      if (who === "p2" && !p2Ready) { p2Ready = true; window.SFX.select(); }
+      updateTimerUI();
+      if (p1Ready && p2Ready) {
+        clearInterval(timerInterval);
+        window.SFX.win();
+        setTimeout(() => { window.location.href = "battle.html"; }, 600);
+      }
+    }
+
+    window.initKeyboardOnly({
+      p1Up: () => { p1Box.scrollTop -= 55; },
+      p1Down: () => { p1Box.scrollTop += 55; },
+      p1Ok: () => setReady("p1"),
+      p2Up: () => { p2Box.scrollTop -= 55; },
+      p2Down: () => { p2Box.scrollTop += 55; },
+      p2Ok: () => setReady("p2"),
+      teacherSkip: () => { secondsLeft = 0; window.SFX.correct(); updateTimerUI(); }
+    });
+
+    updateTimerUI();
+  </script>
+</body>
+</html>
